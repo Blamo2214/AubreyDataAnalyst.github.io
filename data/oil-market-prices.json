@@ -1,9 +1,9 @@
 {
   "WTI_USD": {
-    "price": 83.08,
-    "change": 0.0,
-    "change_percent": 0.0,
-    "timestamp": "2026-11-27T19:44:59.000Z",
+    "price": 82.88,
+    "change": -0.2,
+    "change_percent": -0.2407,
+    "timestamp": "2026-11-30T01:11:31.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -14,16 +14,16 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=WTI_USD",
-        "description": "See WTI_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 95.27,
-    "change": 0.0,
-    "change_percent": 0.0,
-    "timestamp": "2026-11-27T19:59:00.000Z",
+    "price": 94.84,
+    "change": -0.43,
+    "change_percent": -0.4513,
+    "timestamp": "2026-11-30T01:05:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -34,8 +34,8 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=BRENT_CRUDE_USD",
-        "description": "See BRENT_CRUDE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   },
@@ -54,8 +54,8 @@
       "source": "eia_api",
       "source_description": "U.S. Energy Information Administration (EIA)",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
-        "description": "See GASOLINE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   }
