@@ -1,9 +1,9 @@
 {
   "WTI_USD": {
-    "price": 83.68,
-    "change": 0.8,
-    "change_percent": 0.9653,
-    "timestamp": "2026-11-30T11:26:18.000Z",
+    "price": 82.52,
+    "change": -1.16,
+    "change_percent": -1.3862,
+    "timestamp": "2026-12-01T01:56:09.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -14,16 +14,16 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=WTI_USD",
+        "description": "See WTI_USD's price history"
       }
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 96.2,
-    "change": 1.36,
-    "change_percent": 1.434,
-    "timestamp": "2026-11-30T11:25:00.000Z",
+    "price": 90.67,
+    "change": -5.53,
+    "change_percent": -5.7484,
+    "timestamp": "2026-12-01T01:56:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -34,16 +34,16 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=BRENT_CRUDE_USD",
+        "description": "See BRENT_CRUDE_USD's price history"
       }
     }
   },
   "GASOLINE_USD": {
-    "price": 2.47,
-    "change": 0.06,
-    "change_percent": 2.4896,
-    "timestamp": "2026-11-30T02:58:46.000Z",
+    "price": 2.43,
+    "change": -0.04,
+    "change_percent": -1.6194,
+    "timestamp": "2026-12-01T00:58:33.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -54,8 +54,8 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
+        "description": "See GASOLINE_USD's price history"
       }
     }
   }
