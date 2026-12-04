@@ -618,6 +618,22 @@
         }
 
 
+
+        /* =========================================================
+           DOMESTIC FLOW COMPOSITION — EIA WEEKLY CRUDE BALANCE
+        ========================================================== */
+        .domestic-flow-panel { margin-top: 22px; }
+        .domestic-flow-chart-wrap { position: relative; height: 500px; }
+        .domestic-flow-subnote { margin-top: 12px; }
+        .domestic-flow-status {
+            color: #9ba8b7;
+            font: 0.74rem/1.5 Arial, Helvetica, sans-serif;
+            margin-top: 9px;
+        }
+        @media (max-width: 900px) {
+            .domestic-flow-chart-wrap { height: 390px; }
+        }
+
         /* =========================================================
            DEMAND INDICATORS
         ========================================================= */
@@ -2294,6 +2310,48 @@
 
             </div>
 
+            <!-- =========================================================
+                 DOMESTIC BALANCE / WEEKLY FLOW COMPOSITION
+                 Production + imports above zero; inputs + exports below.
+                 The net balance is a red line on the right-hand scale.
+            ========================================================== -->
+            <div class="supply-chart-panel domestic-flow-panel">
+
+                <div class="supply-chart-toolbar">
+                    <div class="supply-chart-title">
+                        <h3>Domestic Crude Balance | Flow Composition</h3>
+                        <p>
+                            Stacked inflows and outflows with the net domestic
+                            crude balance overlaid. Weekly EIA observations.
+                        </p>
+                    </div>
+
+                    <div class="supply-chart-controls">
+                        <div class="range-controls" aria-label="Domestic balance chart range">
+                            <button type="button" class="supply-range-button active" data-domestic-flow-range="1Y">1Y</button>
+                            <button type="button" class="supply-range-button" data-domestic-flow-range="5Y">5Y</button>
+                            <button type="button" class="supply-range-button" data-domestic-flow-range="10Y">10Y</button>
+                            <button type="button" class="supply-range-button" data-domestic-flow-range="MAX">MAX</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="domestic-flow-chart-wrap">
+                    <canvas id="domestic-flow-history-chart"
+                            aria-label="Domestic balance with production and imports stacked above zero, refinery inputs and exports below zero, and the net balance line"></canvas>
+                </div>
+
+                <div id="domestic-flow-status" class="domestic-flow-status" aria-live="polite">
+                    Loading EIA crude flow components...
+                </div>
+
+                <div id="domestic-flow-footnote" class="chart-footnote domestic-flow-subnote">
+                    Domestic Balance = crude production + imports − refinery crude inputs − crude exports.
+                    Values are million barrels per day. This net-flow proxy is not an actual inventory change.
+                    The red balance line uses the separately labeled right axis, aligned at zero.
+                </div>
+            </div>
+
         </section>
 
 
@@ -2942,6 +3000,9 @@
         let eiaSupplyDemandData = null;
         let supplyHistoryChart = null;
         let supplyChartRange = '1Y';
+        let domesticFlowChart = null;
+        let domesticFlowRange = '1Y';
+
 
         let jodiSummaryData = null;
         let jodiMoversData = null;
@@ -3835,6 +3896,8 @@
                         .value
                 );
 
+                renderDomesticFlowChart();
+
             }
 
             catch (error) {
@@ -4317,6 +4380,245 @@
             });
         }
 
+
+
+        /* =========================================================
+           EIA DOMESTIC CRUDE FLOW COMPOSITION
+           One complete weekly observation requires all four components.
+           Short view: weekly. Longer views: average weekly rates grouped
+           into calendar months / quarters for legibility (never summed).
+        ========================================================== */
+        function getDomesticFlowRows() {
+            const series = eiaSupplyDemandData?.series;
+            if (!series) return [];
+
+            const keys = [
+                'crude_production', 'crude_imports',
+                'refinery_crude_inputs', 'crude_exports'
+            ];
+            const maps = keys.map(key => {
+                const points = series[key]?.data;
+                if (!Array.isArray(points)) return null;
+                const map = new Map();
+                for (const point of points) {
+                    const value = point?.value;
+                    if (typeof point?.date !== 'string' ||
+                        value === null || value === undefined ||
+                        String(value).trim() === '') continue;
+                    const parsed = Number(value);
+                    if (Number.isFinite(parsed)) map.set(point.date, parsed);
+                }
+                return map;
+            });
+            if (maps.some(map => !map)) return [];
+
+            const combined = [];
+            for (const [date, production] of maps[0]) {
+                const imports = maps[1].get(date);
+                const inputs = maps[2].get(date);
+                const exports = maps[3].get(date);
+                if (![imports, inputs, exports].every(Number.isFinite)) continue;
+                combined.push({
+                    date,
+                    production,
+                    imports,
+                    inputs,
+                    exports,
+                    balance: production + imports - inputs - exports
+                });
+            }
+            return combined.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function groupDomesticFlowRates(weeklyRows, granularity) {
+            if (granularity === 'weekly') return weeklyRows;
+            const grouped = new Map();
+            for (const item of weeklyRows) {
+                const year = item.date.slice(0, 4);
+                const month = Number(item.date.slice(5, 7));
+                const firstMonth = granularity === 'quarterly'
+                    ? Math.floor((month - 1) / 3) * 3 + 1
+                    : month;
+                const date = `${year}-${String(firstMonth).padStart(2, '0')}-01`;
+                if (!grouped.has(date)) {
+                    grouped.set(date, {date, n: 0, production: 0, imports: 0, inputs: 0, exports: 0});
+                }
+                const aggregate = grouped.get(date);
+                aggregate.n++;
+                for (const key of ['production', 'imports', 'inputs', 'exports']) {
+                    aggregate[key] += item[key];
+                }
+            }
+            return [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date)).map(item => {
+                const result = {date: item.date};
+                for (const key of ['production', 'imports', 'inputs', 'exports']) {
+                    result[key] = item[key] / item.n;
+                }
+                result.balance = result.production + result.imports - result.inputs - result.exports;
+                return result;
+            });
+        }
+
+        function renderDomesticFlowChart() {
+            const status = document.getElementById('domestic-flow-status');
+            const footnote = document.getElementById('domestic-flow-footnote');
+            const canvas = document.getElementById('domestic-flow-history-chart');
+            if (!canvas || !status || !footnote) return;
+
+            const rows = getDomesticFlowRows();
+            if (!rows.length) {
+                if (domesticFlowChart) {
+                    domesticFlowChart.destroy();
+                    domesticFlowChart = null;
+                }
+                status.textContent = 'No complete overlapping weekly observations across the four EIA flow series.';
+                return;
+            }
+
+            const latest = rows[rows.length - 1].date;
+            let beginning = null;
+            if (domesticFlowRange !== 'MAX') {
+                const d = new Date(`${latest}T00:00:00Z`);
+                d.setUTCFullYear(d.getUTCFullYear() - Number(domesticFlowRange.slice(0, -1)));
+                beginning = d.toISOString().slice(0, 10);
+            }
+            const selected = rows.filter(row => !beginning || row.date >= beginning);
+
+            // 5Y/10Y use monthly average rates; MAX uses quarterly average rates.
+            // The arithmetic balance remains identical to the balance of the four averages.
+            const granularity = domesticFlowRange === '1Y' ? 'weekly'
+                : domesticFlowRange === 'MAX' ? 'quarterly' : 'monthly';
+            const viewed = groupDomesticFlowRates(selected, granularity);
+            if (!viewed.length) return;
+
+            const labelText = date => {
+                if (granularity === 'weekly') return formatEIAWeek(date);
+                const year = Number(date.slice(0, 4));
+                const month = Number(date.slice(5, 7));
+                if (granularity === 'quarterly') return `Q${Math.floor((month - 1) / 3) + 1} ${year}`;
+                return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
+                    month: 'short', year: 'numeric', timeZone: 'UTC'
+                });
+            };
+
+            const absGross = Math.max(1, ...viewed.map(row => Math.max(
+                row.production + row.imports, row.inputs + row.exports
+            )));
+            const flowLimit = Math.ceil(absGross / 5) * 5;
+            const balanceMax = Math.max(0.5, ...viewed.map(row => Math.abs(row.balance)));
+            const balanceLimit = Math.ceil(balanceMax * 2.2) / 2;
+            const values = key => viewed.map(row => row[key]);
+
+            status.textContent =
+                `${viewed.length.toLocaleString('en-US')} ${granularity} observations · ` +
+                `Latest complete EIA week: ${formatEIAWeek(latest)} · ` +
+                `Latest domestic balance: ${rows[rows.length - 1].balance.toFixed(3)} million b/d`;
+            footnote.textContent =
+                'Above zero: production (teal) and imports (blue). Below zero: refinery crude inputs (amber) and ' +
+                'exports (purple), shown as negative flows. Red: net domestic balance on the right-hand scale. ' +
+                'Both axes share the zero baseline. ' +
+                (granularity === 'weekly'
+                    ? 'Each bar is a weekly EIA rate. '
+                    : `Each bar is a ${granularity === 'monthly' ? 'calendar-month' : 'calendar-quarter'} average of aligned weekly EIA rates, not a sum. `) +
+                'Domestic balance = production + imports − refinery inputs − exports. ' +
+                'All values in million barrels per day; this simplified flow balance is not observed inventory change.';
+
+            const datasets = [
+                {
+                    type: 'bar', label: 'Crude Production',
+                    data: values('production'), yAxisID: 'yFlow', stack: 'crude',
+                    backgroundColor: 'rgba(91, 199, 177, 0.87)', borderWidth: 0,
+                    order: 3, categoryPercentage: 0.9, barPercentage: 0.96, maxBarThickness: 18
+                },
+                {
+                    type: 'bar', label: 'Crude Imports',
+                    data: values('imports'), yAxisID: 'yFlow', stack: 'crude',
+                    backgroundColor: 'rgba(99, 163, 210, 0.9)', borderWidth: 0,
+                    order: 3, categoryPercentage: 0.9, barPercentage: 0.96, maxBarThickness: 18
+                },
+                {
+                    type: 'bar', label: 'Refinery Crude Inputs',
+                    data: viewed.map(row => -row.inputs), yAxisID: 'yFlow', stack: 'crude',
+                    backgroundColor: 'rgba(221, 168, 95, 0.86)', borderWidth: 0,
+                    order: 3, categoryPercentage: 0.9, barPercentage: 0.96, maxBarThickness: 18
+                },
+                {
+                    type: 'bar', label: 'Crude Exports',
+                    data: viewed.map(row => -row.exports), yAxisID: 'yFlow', stack: 'crude',
+                    backgroundColor: 'rgba(154, 128, 192, 0.88)', borderWidth: 0,
+                    order: 3, categoryPercentage: 0.9, barPercentage: 0.96, maxBarThickness: 18
+                },
+                {
+                    type: 'line', label: 'Domestic Balance (net)',
+                    data: values('balance'), yAxisID: 'yNet',
+                    borderColor: '#e44c61', backgroundColor: '#e44c61',
+                    borderWidth: 3, pointRadius: 0, pointHoverRadius: 5,
+                    tension: 0.16, fill: false, spanGaps: false, order: 0
+                }
+            ];
+
+            if (domesticFlowChart) domesticFlowChart.destroy();
+            domesticFlowChart = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {labels: viewed.map(row => row.date), datasets},
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    interaction: {mode: 'index', intersect: false},
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {color: '#b3c0ce', boxWidth: 11, boxHeight: 11, padding: 16}
+                        },
+                        tooltip: {callbacks: {
+                            title: items => items.length ? labelText(items[0].label) : '',
+                            label: context => {
+                                if (context.raw === null || !Number.isFinite(Number(context.raw))) return '';
+                                const value = Number(context.raw);
+                                return ` ${context.dataset.label}: ${value >= 0 ? '+' : ''}${value.toFixed(3)} million b/d`;
+                            }
+                        }}
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: {display: false},
+                            ticks: {
+                                color: '#8191a3', maxTicksLimit: 12, maxRotation: 0,
+                                callback: function(value) {
+                                    const date = this.getLabelForValue(value);
+                                    if (granularity === 'quarterly') return labelText(date);
+                                    const d = new Date(`${date}T00:00:00Z`);
+                                    return d.toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        year: granularity === 'weekly' ? undefined : '2-digit',
+                                        timeZone: 'UTC'
+                                    });
+                                }
+                            }
+                        },
+                        yFlow: {
+                            type: 'linear', position: 'left', stacked: true,
+                            min: -flowLimit, max: flowLimit,
+                            grid: {
+                                color: context => Number(context.tick?.value) === 0
+                                    ? 'rgba(243,247,250,0.76)' : 'rgba(255,255,255,0.065)',
+                                lineWidth: context => Number(context.tick?.value) === 0 ? 1.8 : 1
+                            },
+                            ticks: {color: '#9aacbb', callback: value => Number(value).toFixed(0) + 'M'},
+                            title: {display: true, text: 'Gross flows · million b/d', color: '#8294a6'}
+                        },
+                        yNet: {
+                            type: 'linear', position: 'right',
+                            min: -balanceLimit, max: balanceLimit,
+                            grid: {drawOnChartArea: false},
+                            ticks: {color: '#e48b96', callback: value => Number(value).toFixed(1) + 'M'},
+                            title: {display: true, text: 'Domestic balance · million b/d', color: '#e48b96'}
+                        }
+                    }
+                }
+            });
+        }
+
         function renderSupplySeasonalChart(seriesKey) {
             const seriesObject = eiaSupplyDemandData?.series?.[seriesKey];
             if (!seriesObject?.data?.length) return;
@@ -4382,8 +4684,7 @@
 
             const seasonalSupplySeries =
                 seriesKey === 'refinery_utilization' ||
-                seriesKey === 'refinery_crude_inputs' ||
-                seriesKey === 'domestic_balance';
+                seriesKey === 'refinery_crude_inputs';
 
             if (supplyChartRange === '1Y' && seasonalSupplySeries) {
                 renderSupplySeasonalChart(seriesKey);
@@ -6354,6 +6655,17 @@
 
             });
 
+
+        document.querySelectorAll('[data-domestic-flow-range]').forEach(button => {
+            button.addEventListener('click', function() {
+                domesticFlowRange = this.dataset.domesticFlowRange;
+                document.querySelectorAll('[data-domestic-flow-range]').forEach(item =>
+                    item.classList.remove('active')
+                );
+                this.classList.add('active');
+                renderDomesticFlowChart();
+            });
+        });
 
         document
             .getElementById(
