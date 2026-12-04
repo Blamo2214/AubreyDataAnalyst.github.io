@@ -2253,6 +2253,10 @@
                                 Crude Exports
                             </option>
 
+                            <option value="domestic_balance">
+                                Domestic Balance
+                            </option>
+
                             <option value="product_supplied">
                                 Products Supplied
                             </option>
@@ -2690,6 +2694,7 @@
                             <option value="crude_production">Crude Production</option>
                             <option value="crude_imports">Crude Imports</option>
                             <option value="crude_exports">Crude Exports</option>
+                            <option value="domestic_balance">Domestic Balance</option>
                             <option value="refinery_intake">Refinery Intake</option>
                             <option value="closing_stocks">Closing Crude Stocks</option>
                         </select>
@@ -3769,6 +3774,8 @@
                 eiaSupplyDemandData = data;
 
                 const series = data.series || {};
+                series.domestic_balance = buildDomesticBalanceSeries(series);
+                data.series = series;
 
                 updateSupplyCard(
                     'crude-production',
@@ -4166,6 +4173,150 @@
         }
 
 
+
+        /* =========================================================
+           DERIVED U.S. / JODI DOMESTIC CRUDE FLOW BALANCE
+           Production + imports - refinery intake - exports.
+           Only dates with all four valid observations are used.
+        ========================================================== */
+
+        function buildDomesticBalanceSeries(series, isMonthly = false) {
+            const fields = [
+                'crude_production',
+                'crude_imports',
+                isMonthly ? 'refinery_intake' : 'refinery_crude_inputs',
+                'crude_exports'
+            ];
+            const fieldName = isMonthly ? 'observations' : 'data';
+            const lookup = fields.map(key => {
+                const observations = series?.[key]?.[fieldName];
+                if (!Array.isArray(observations)) return null;
+                const map = new Map();
+                observations.forEach(point => {
+                    const raw = point?.value;
+                    const value = raw === null || raw === undefined || String(raw).trim() === ''
+                        ? NaN : Number(raw);
+                    if (typeof point?.date === 'string' && Number.isFinite(value)) {
+                        map.set(point.date, value);
+                    }
+                });
+                return map;
+            });
+            const complete = lookup.every(Boolean);
+            const observations = [];
+            if (complete) {
+                for (const [date, production] of lookup[0]) {
+                    const other = lookup.slice(1).map(map => map.get(date));
+                    if (!other.every(Number.isFinite)) continue;
+                    // All values are reported in million barrels per day.
+                    const value = production + other[0] - other[1] - other[2];
+                    observations.push({date, value: Math.round(value * 1e6) / 1e6});
+                }
+                observations.sort((a, b) => a.date.localeCompare(b.date));
+            }
+            return {
+                name: 'Domestic Balance',
+                unit: 'million barrels per day',
+                ...(isMonthly ? {
+                    observations,
+                    latest_reported_month: observations.at(-1)?.date ?? null
+                } : {data: observations})
+            };
+        }
+
+        function buildMonthlySeasonalSeries(observations) {
+            if (!Array.isArray(observations) || !observations.length) return null;
+            const valid = observations.filter(row =>
+                /^\d{4}-\d{2}$/.test(row.date) &&
+                row.value !== null && row.value !== undefined &&
+                Number.isFinite(Number(row.value))
+            );
+            if (!valid.length) return null;
+            const currentYear = Number(valid.at(-1).date.slice(0, 4));
+            const historyYears = Array.from({length: 5}, (_, i) => currentYear - 5 + i);
+            const byMonth = new Map(valid.map(row => [row.date, Number(row.value)]));
+            const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const current = [], avg = [], min = [], max = [];
+            for (let month = 1; month <= 12; month++) {
+                const suffix = '-' + String(month).padStart(2, '0');
+                const historical = historyYears
+                    .map(year => byMonth.get(year + suffix))
+                    .filter(Number.isFinite);
+                current.push(byMonth.get(currentYear + suffix) ?? null);
+                min.push(historical.length ? Math.min(...historical) : null);
+                max.push(historical.length ? Math.max(...historical) : null);
+                avg.push(historical.length
+                    ? historical.reduce((sum, n) => sum + n, 0) / historical.length
+                    : null);
+            }
+            return {labels, current, avg, min, max, currentYear};
+        }
+
+        const domesticBalanceZeroLine = {
+            id: 'domesticBalanceZeroLine',
+            afterDatasetsDraw(chart) {
+                const area = chart.chartArea;
+                const yAxis = chart.scales?.y;
+                if (!area || !yAxis) return;
+                const y = yAxis.getPixelForValue(0);
+                if (!Number.isFinite(y) || y < area.top || y > area.bottom) return;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(area.left, y);
+                ctx.lineTo(area.right, y);
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = 'rgba(232, 239, 247, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        function renderJODIDomesticSeasonalChart(seriesObject) {
+            const seasonal = buildMonthlySeasonalSeries(seriesObject.observations);
+            if (!seasonal) return;
+            const countryName = jodiCountryData?.country?.name || 'Selected Country';
+            document.querySelector('.global-chart-title h3').textContent =
+                `${countryName} Domestic Balance Seasonal Position`;
+            document.querySelector('.global-chart-title p').textContent =
+                'Current year versus the prior five-year same-month range and average.';
+            document.getElementById('global-chart-footnote').textContent =
+                'Domestic Balance = crude production + crude imports − refinery intake − crude exports. ' +
+                'Monthly JODI observations in million barrels per day; all four components must be reported ' +
+                'for the same month. The shaded band shows the available observations from the preceding five years. ' +
+                'This is a simplified net-flow measure, not an observed change in inventories.';
+            const ctx = document.getElementById('global-history-chart').getContext('2d');
+            if (jodiHistoryChart) jodiHistoryChart.destroy();
+            jodiHistoryChart = new Chart(ctx, {
+                type: 'line',
+                plugins: [domesticBalanceZeroLine],
+                data: {
+                    labels: seasonal.labels,
+                    datasets: [
+                        {label:'5-Year Maximum',data:seasonal.max,borderWidth:0,pointRadius:0,tension:0.25,fill:false},
+                        {label:'5-Year Range',data:seasonal.min,borderWidth:0,pointRadius:0,tension:0.25,fill:'-1',backgroundColor:'rgba(140,153,168,0.14)'},
+                        {label:'5-Year Average',data:seasonal.avg,borderColor:'#94a3b8',borderDash:[7,6],borderWidth:2,pointRadius:0,tension:0.25},
+                        {label:String(seasonal.currentYear),data:seasonal.current,borderColor:'#d94b5b',backgroundColor:'#d94b5b',borderWidth:3,pointRadius:2,pointHoverRadius:5,spanGaps:false,tension:0.25}
+                    ]
+                },
+                options: {
+                    responsive:true,maintainAspectRatio:false,
+                    interaction:{mode:'index',intersect:false},
+                    plugins:{legend:{labels:{color:'#aeb8c5',usePointStyle:true,boxWidth:8,filter:item=>item.text!=='5-Year Maximum'}},
+                        tooltip:{callbacks:{label(context){
+                            return context.raw === null ? null : `${context.dataset.label}: ${Number(context.raw).toFixed(3)}M b/d`;
+                        }}}},
+                    scales:{
+                        x:{grid:{color:'rgba(255,255,255,0.045)'},ticks:{color:'#6f7d8d'}},
+                        y:{suggestedMin:0,suggestedMax:0,grid:{color:'rgba(255,255,255,0.055)'},
+                            ticks:{color:'#7f8d9d',callback:value=>Number(value).toFixed(1)+'M'},
+                            title:{display:true,text:'Million barrels per day',color:'#718092'}}
+                    }
+                }
+            });
+        }
+
         function renderSupplySeasonalChart(seriesKey) {
             const seriesObject = eiaSupplyDemandData?.series?.[seriesKey];
             if (!seriesObject?.data?.length) return;
@@ -4180,13 +4331,15 @@
             document.querySelector('.supply-chart-title p').textContent =
                 'Current year versus the prior five-year seasonal range and average.';
             document.getElementById('supply-chart-footnote').textContent =
-                'The shaded band shows the minimum-to-maximum range for the five full calendar years preceding the current year. The dashed line is the five-year weekly average. Weekly observations are aligned by ISO week; week 53 is omitted because it does not occur every year.';
+                'The shaded band shows the minimum-to-maximum range for the five full calendar years preceding the current year. The dashed line is the five-year weekly average. Weekly observations are aligned by ISO week; week 53 is omitted because it does not occur every year.' +
+                (seriesKey === 'domestic_balance' ? ' Domestic Balance = production + imports − refinery inputs − exports (million b/d); this net-flow proxy is not the observed inventory change.' : '');
 
             const ctx = document.getElementById('supply-history-chart').getContext('2d');
             if (supplyHistoryChart) supplyHistoryChart.destroy();
 
             supplyHistoryChart = new Chart(ctx, {
                 type: 'line',
+                plugins: seriesKey === 'domestic_balance' ? [domesticBalanceZeroLine] : [],
                 data: {
                     labels: seasonal.labels,
                     datasets: [
@@ -4210,6 +4363,7 @@
                     scales:{
                         x:{grid:{color:'rgba(255,255,255,0.045)'},ticks:{color:'#6f7d8d',maxTicksLimit:13}},
                         y:{
+                            ...(seriesKey === 'domestic_balance' ? {suggestedMin:0,suggestedMax:0} : {}),
                             grid:{color:'rgba(255,255,255,0.055)'},
                             ticks:{color:'#7f8d9d',callback:value=>isPercent?Number(value).toFixed(1)+'%':Number(value).toFixed(1)+'M'},
                             title:{display:true,text:isPercent?'Percent':'Million barrels per day',color:'#718092'}
@@ -4228,7 +4382,8 @@
 
             const seasonalSupplySeries =
                 seriesKey === 'refinery_utilization' ||
-                seriesKey === 'refinery_crude_inputs';
+                seriesKey === 'refinery_crude_inputs' ||
+                seriesKey === 'domestic_balance';
 
             if (supplyChartRange === '1Y' && seasonalSupplySeries) {
                 renderSupplySeasonalChart(seriesKey);
@@ -4354,7 +4509,9 @@
                     demandSeries
                         ? ' The dashed line is the four-week rolling average.'
                         : ''
-                );
+                ) +
+                (seriesKey === 'domestic_balance' ?
+                    ' Domestic Balance = production + imports − refinery inputs − exports, aligned by reporting week. This is not the actual change in inventories.' : '');
 
             const canvas =
                 document.getElementById(
@@ -4373,6 +4530,7 @@
                     ctx,
                     {
                         type: 'line',
+                        plugins: seriesKey === 'domestic_balance' ? [domesticBalanceZeroLine] : [],
 
                         data: {
                             labels:
@@ -4581,6 +4739,7 @@
                                 },
 
                                 y: {
+                                    ...(seriesKey === 'domestic_balance' ? {suggestedMin:0,suggestedMax:0} : {}),
 
                                     grid: {
                                         color:
@@ -5835,6 +5994,8 @@
                 jodiCountryData = await response.json();
 
                 const series = jodiCountryData.series || {};
+                series.domestic_balance = buildDomesticBalanceSeries(series, true);
+                jodiCountryData.series = series;
 
                 updateGlobalCard(
                     'global-production',
@@ -5896,6 +6057,11 @@
                 return;
             }
 
+            if (seriesKey === 'domestic_balance' && jodiChartRange === '1Y') {
+                renderJODIDomesticSeasonalChart(seriesObject);
+                return;
+            }
+
             const observations = seriesObject.observations;
             const latestDate = new Date(
                 observations[observations.length - 1].date + '-01T00:00:00Z'
@@ -5954,7 +6120,9 @@
                     seriesObject.unit === 'million barrels'
                         ? 'Values are shown in million barrels.'
                         : 'Values are shown in million barrels per day.'
-                );
+                ) +
+                (seriesKey === 'domestic_balance' ?
+                    ' Domestic Balance = production + imports − refinery intake − exports (only months with all four data points). This is not observed inventory change.' : '');
 
             const canvas =
                 document.getElementById('global-history-chart');
@@ -5972,6 +6140,7 @@
                 ctx,
                 {
                     type: 'line',
+                    plugins: seriesKey === 'domestic_balance' ? [domesticBalanceZeroLine] : [],
 
                     data: {
                         labels: filtered.map(item => item.date),
@@ -6065,6 +6234,7 @@
                             },
 
                             y: {
+                                ...(seriesKey === 'domestic_balance' ? {suggestedMin:0,suggestedMax:0} : {}),
                                 grid: {
                                     color: 'rgba(255,255,255,0.055)'
                                 },
