@@ -1,9 +1,9 @@
 {
   "WTI_USD": {
-    "price": 83.21,
-    "change": 0.39,
-    "change_percent": 0.4709,
-    "timestamp": "2026-12-04T18:51:03.000Z",
+    "price": 83.03,
+    "change": -0.18,
+    "change_percent": -0.2163,
+    "timestamp": "2026-12-04T21:40:52.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -14,16 +14,16 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=WTI_USD",
-        "description": "See WTI_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 91.72,
-    "change": 0.75,
-    "change_percent": 0.8244,
-    "timestamp": "2026-12-04T18:51:00.000Z",
+    "price": 90.86,
+    "change": -0.86,
+    "change_percent": -0.9376,
+    "timestamp": "2026-12-04T22:58:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -34,15 +34,15 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=BRENT_CRUDE_USD",
-        "description": "See BRENT_CRUDE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   },
   "GASOLINE_USD": {
-    "price": 2.47,
-    "change": 0.0,
-    "change_percent": 0.0,
+    "price": 2.46,
+    "change": -0.01,
+    "change_percent": -0.4049,
     "timestamp": "2026-12-04T00:05:34.000Z",
     "currency": "USD",
     "type": "spot_price",
@@ -54,8 +54,8 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
-        "description": "See GASOLINE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   }
