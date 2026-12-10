@@ -407,71 +407,156 @@
 			}
 
 
-			/* ===== Oil reports gateway ===== */
-
-			.oil-reports-gateway {
+			/* =========================================================
+			   OIL MARKET REPORTS — FLAGSHIP EDITORIAL FEATURE
+			========================================================= */
+			#main > .oil-reports-gateway {
+				position: relative;
+				isolation: isolate;
 				margin: 0;
-				padding: 1.9rem 2rem;
+				padding: 3.3rem 3.6rem 3.5rem;
+				overflow: hidden;
 				background:
-					linear-gradient(90deg, rgba(9,13,18,.98) 0%, rgba(12,16,22,.96) 58%, rgba(66,25,35,.72) 100%);
-				border: 1px solid rgba(212,90,104,.55);
-				border-left: 1px solid var(--research-accent);
-				border-right: 1px solid var(--research-accent);
+					radial-gradient(ellipse at 92% 28%, rgba(139, 43, 58, .32), transparent 45%),
+					linear-gradient(115deg, #0d141d 0%, #101722 53%, #25131c 100%);
+				border-top: 4px solid var(--research-accent);
+				border-bottom: 1px solid rgba(212,90,104,.55);
 			}
 
-			.oil-reports-gateway__inner {
+			.oil-reports-gateway::before {
+				content: 'AGITLYTICS / OIL';
+				position: absolute;
+				top: 4.2rem;
+				right: -1.6rem;
+				font: 900 clamp(3.5rem, 8vw, 8.6rem)/1 Arial, Helvetica, sans-serif;
+				letter-spacing: -.06em;
+				white-space: nowrap;
+				color: rgba(255,255,255,.028);
+				pointer-events: none;
+				z-index: -1;
+			}
+
+			.oil-reports-gateway__topline {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				gap: 2rem;
-			}
-
-			.oil-reports-gateway__eyebrow {
-				display: block;
-				margin-bottom: .55rem;
-				color: var(--research-accent);
-				font-size: .62rem;
-				font-weight: 800;
+				gap: 1rem;
+				margin-bottom: 2.15rem;
+				font: 800 .67rem/1.5 Arial, Helvetica, sans-serif;
 				letter-spacing: .16em;
 				text-transform: uppercase;
 			}
 
+			.oil-reports-gateway__identity { color: #e68b95; }
+			.oil-reports-gateway__cadence { color: #a3afbc; }
+
+			.oil-reports-gateway__inner {
+				display: grid;
+				grid-template-columns: minmax(0, 1.35fr) minmax(19rem, .65fr);
+				align-items: center;
+				gap: clamp(2rem, 5vw, 5rem);
+			}
+
+			.oil-reports-gateway__eyebrow {
+				display: block;
+				margin-bottom: 1rem;
+				color: #d4a6a9;
+				font: 800 .75rem/1.5 Arial, Helvetica, sans-serif;
+				letter-spacing: .17em;
+				text-transform: uppercase;
+			}
+
 			.oil-reports-gateway h2 {
-				margin: 0 0 .45rem !important;
-				font-size: 1.85rem !important;
-				line-height: 1.05;
+				margin: 0 0 1.35rem !important;
+				color: #f6f5f5 !important;
+				font-family: Georgia, 'Times New Roman', serif;
+				font-size: clamp(3.3rem, 6vw, 5.6rem) !important;
+				font-weight: 700;
+				line-height: .98;
+				letter-spacing: -.045em;
+				text-transform: none;
 			}
 
 			.oil-reports-gateway p {
 				margin: 0 !important;
-				max-width: 47rem;
-				color: var(--research-muted) !important;
-				font-size: .82rem;
-				line-height: 1.55;
+				max-width: 43rem;
+				color: #c2cbd5 !important;
+				font: 400 1rem/1.75 Georgia, 'Times New Roman', serif;
 				text-align: left;
 			}
 
-			.oil-reports-gateway__button {
-				flex: 0 0 auto;
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				min-height: 2.9rem;
-				padding: 0 1.4rem;
-				border: 1px solid rgba(255,255,255,.25);
-				background: rgba(212,90,104,.12);
-				color: #fff !important;
-				text-decoration: none;
-				font-size: .64rem;
-				font-weight: 800;
-				letter-spacing: .06em;
+			.oil-reports-gateway__topics {
+				display: flex;
+				flex-wrap: wrap;
+				gap: .7rem 1.4rem;
+				margin-top: 1.85rem;
+				color: #bba4a7;
+				font: 800 .62rem/1.5 Arial, Helvetica, sans-serif;
+				letter-spacing: .12em;
 				text-transform: uppercase;
-				transition: border-color .2s ease, background .2s ease;
 			}
 
-			.oil-reports-gateway__button:hover {
-				border-color: var(--research-accent);
-				background: rgba(212,90,104,.20);
+			.oil-reports-gateway__topics span::before {
+				content: '·';
+				margin-right: .6rem;
+				color: var(--research-accent);
+			}
+
+			.oil-reports-gateway__action-area {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: stretch;
+				gap: 1rem;
+				padding: 1.9rem;
+				background: rgba(4,7,11,.40);
+				border: 1px solid rgba(255,255,255,.13);
+				box-shadow: 0 18px 55px rgba(0,0,0,.22);
+			}
+
+			.oil-reports-gateway__action-label {
+				color: #d9b2b6;
+				font: 800 .62rem/1.5 Arial, Helvetica, sans-serif;
+				letter-spacing: .14em;
+				text-transform: uppercase;
+			}
+
+			.oil-reports-gateway__button {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1.2rem;
+				min-height: 5.7rem;
+				padding: 1.2rem 1.45rem;
+				background: #d45a68;
+				border: 1px solid #e17a87;
+				color: #fff !important;
+				text-decoration: none !important;
+				font: 900 .9rem/1.4 Arial, Helvetica, sans-serif;
+				letter-spacing: .075em;
+				text-transform: uppercase;
+				box-shadow: 0 12px 40px rgba(212,90,104,.17);
+				transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+			}
+
+			.oil-reports-gateway__button:hover,
+			.oil-reports-gateway__button:focus-visible {
+				background: #e16e7b;
+				color: #fff !important;
+				transform: translateY(-3px);
+				box-shadow: 0 18px 48px rgba(212,90,104,.30);
+			}
+
+			.oil-reports-gateway__arrow {
+				font: 400 2.2rem/1 Arial, Helvetica, sans-serif;
+				letter-spacing: 0;
+			}
+
+			.oil-reports-gateway__action-note {
+				margin: 0 !important;
+				color: #8e9dac !important;
+				font: 400 .7rem/1.55 Arial, Helvetica, sans-serif !important;
+				text-align: center !important;
 			}
 
 			@media screen and (max-width: 980px) {
@@ -483,6 +568,7 @@
 				.featured-content { padding: 3rem; }
 				.research-grid { grid-template-columns: 1fr; }
 				.tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+				.oil-reports-gateway__inner { grid-template-columns: 1fr; gap: 2rem; }
 			}
 
 			@media screen and (max-width: 736px) {
@@ -559,9 +645,13 @@
 				.tools-section { padding: 2rem 1rem; }
 				.tools-grid { grid-template-columns: 1fr; }
 				.tool-card { min-height: 0; }
-				.oil-reports-gateway { padding: 1.6rem 1rem; }
-				.oil-reports-gateway__inner { align-items: stretch; flex-direction: column; gap: 1.25rem; }
-				.oil-reports-gateway__button { width: 100%; }
+				#main > .oil-reports-gateway { padding: 2.4rem 1.45rem 2.6rem; }
+				.oil-reports-gateway__topline { flex-direction: column; align-items: flex-start; gap: .45rem; margin-bottom: 1.65rem; }
+				.oil-reports-gateway__inner { grid-template-columns: 1fr; gap: 2rem; }
+				.oil-reports-gateway h2 { font-size: clamp(2.8rem, 11.7vw, 4.5rem) !important; }
+				.oil-reports-gateway__action-area { padding: 1rem; }
+				.oil-reports-gateway__button { min-height: 5rem; }
+				.oil-reports-gateway__topics { font-size: .58rem; }
 			}
 		</style>
 	</head>
@@ -601,6 +691,38 @@
 			</nav>
 
 			<div id="main">
+
+				<!-- =========================================================
+				     FEATURED — AGITLYTICS OIL MARKET REPORTS
+				========================================================= -->
+				<section class="oil-reports-gateway" aria-labelledby="oil-reports-heading">
+					<div class="oil-reports-gateway__topline">
+						<span class="oil-reports-gateway__identity">Agitlytics / Flagship Market Coverage</span>
+						<span class="oil-reports-gateway__cadence">Twice-Weekly Oil Research &amp; Reporting</span>
+					</div>
+					<div class="oil-reports-gateway__inner">
+						<div class="oil-reports-gateway__editorial">
+							<span class="oil-reports-gateway__eyebrow">Oil Markets / Reporting Desk</span>
+							<h2 id="oil-reports-heading">Oil Market<br />Reports</h2>
+							<p>Original coverage and analysis of global crude markets—from geopolitical developments and production flows to tanker freight, physical trading, and benchmark price action.</p>
+							<div class="oil-reports-gateway__topics" aria-label="Report coverage">
+								<span>Geopolitics</span>
+								<span>Flows &amp; Inventories</span>
+								<span>Physical Markets</span>
+								<span>Price Commentary</span>
+							</div>
+						</div>
+						<div class="oil-reports-gateway__action-area">
+							<span class="oil-reports-gateway__action-label">Read the latest coverage</span>
+							<a href="oil-reports.html" class="oil-reports-gateway__button">
+								<span>Explore Oil Reports</span>
+								<span class="oil-reports-gateway__arrow" aria-hidden="true">→</span>
+							</a>
+							<p class="oil-reports-gateway__action-note">Current reports, historical issues &amp; the full archive</p>
+						</div>
+					</div>
+				</section>
+
 
 				<section class="tools-section" aria-labelledby="interactive-tools-heading">
 					<div id="interactive-tools-heading" class="tools-heading">
@@ -679,16 +801,7 @@
 					</div>
 				</section>
 
-				<section class="oil-reports-gateway" aria-labelledby="oil-reports-heading">
-					<div class="oil-reports-gateway__inner">
-						<div>
-							<span class="oil-reports-gateway__eyebrow">Agitlytics Energy Research</span>
-							<h2 id="oil-reports-heading">Oil Market Reports</h2>
-							<p>Periodic analysis of crude oil, refined products, inventories, geopolitics, and the forces shaping global petroleum markets.</p>
-						</div>
-						<a href="oil-reports.html" class="oil-reports-gateway__button">Open Oil Reports →</a>
-					</div>
-				</section>
+
 
 				<section class="research-hero">
 					<div>
