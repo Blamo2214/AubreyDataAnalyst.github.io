@@ -96,6 +96,28 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 .padd-map-panel{border:1px solid var(--border);background:var(--panel);padding:22px;margin-bottom:18px}.padd-map-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:14px}.padd-map-head h3{margin:0}.padd-map-head p{margin:6px 0 0;color:var(--muted);font:400 .76rem Arial,sans-serif}.map-metric{display:flex;gap:6px}.map-metric button{border:1px solid #2b3744;background:#0b1118;color:#9eabb9;padding:8px 10px;cursor:pointer;font:700 .63rem Arial,sans-serif;text-transform:uppercase}.map-metric button.active{color:#fff;background:#17212c}.padd-map-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr);gap:18px}.padd-map-wrap{position:relative;min-height:420px;background:#0b1118;border:1px solid rgba(255,255,255,.06)}#paddMap{width:100%;height:420px;display:block}.padd-state{stroke:#090d12;stroke-width:.8;cursor:pointer}.padd-state:hover,.padd-state.selected{stroke:#fff;stroke-width:1.7}.padd-boundary{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;pointer-events:none}.padd-map-label{fill:#fff;font:700 12px Arial,sans-serif;text-anchor:middle;pointer-events:none}.map-watermark{position:absolute;right:12px;bottom:10px;color:rgba(255,255,255,.16);font:700 11px Arial,sans-serif}.map-detail{background:#0d141c;border:1px solid rgba(255,255,255,.08);padding:22px}.map-detail h4{margin:7px 0 0;font-size:1.35rem}.map-big{margin-top:22px;font:700 2.25rem Arial,sans-serif}.map-unit{color:var(--subtle);font:400 .7rem Arial,sans-serif}.map-detail-grid{display:grid;gap:11px;margin-top:20px;padding-top:17px;border-top:1px solid rgba(255,255,255,.08)}.map-detail-row{display:flex;justify-content:space-between;gap:12px}.map-detail-row span:first-child{color:var(--subtle);font:700 .62rem Arial,sans-serif;text-transform:uppercase}.map-detail-row span:last-child{font:700 .76rem Arial,sans-serif}.map-legend{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--subtle);font:400 .68rem Arial,sans-serif}.map-legend-bar{height:8px;flex:1;max-width:250px;background:linear-gradient(90deg,#8d3543,#343e49,#34795a);border-radius:8px}@media(max-width:900px){.padd-map-layout{grid-template-columns:1fr}.padd-map-head{flex-direction:column}}.coverage-history{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 #jetStatus{margin:0 0 14px;text-align:left}
 [hidden]{display:none!important}
+
+/* ===== EIA refined-products expansion: independent daily + weekly feeds ===== */
+.expansion-section{margin-top:54px}.expansion-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
+.expansion-kpi{padding:17px;background:linear-gradient(165deg,#111b25,#0d131a);border:1px solid var(--border)}
+.expansion-kpi .tag{color:var(--muted);font:700 .68rem/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.065em}
+.expansion-kpi .number{font:700 1.8rem Arial,sans-serif;margin-top:11px}
+.expansion-kpi .detail{color:var(--subtle);font:400 .72rem/1.5 Arial,sans-serif;margin-top:7px}
+.expansion-panel{padding:21px;border:1px solid var(--border);background:var(--panel);margin:16px 0}
+.expansion-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:15px}
+.expansion-title{font-size:1.2rem;margin:0 0 5px}.expansion-caption{font:400 .76rem/1.55 Arial,sans-serif;color:var(--muted)}
+.expansion-toolbar select{min-width:180px;background:#090f16;border:1px solid #344152;color:#e7ebf0;padding:10px;font:700 .75rem Arial,sans-serif}
+.expansion-options{display:flex;gap:9px 17px;flex-wrap:wrap;margin:12px 0 16px;color:#d1d8e0;font:400 .76rem/1.4 Arial,sans-serif}
+.expansion-options label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.expansion-options input{accent-color:#d94b5b}
+.expansion-note{color:#aeb8c5;font:400 .74rem/1.65 Arial,sans-serif;margin:14px 0 0}
+.expansion-warning{padding:13px 16px;border:1px solid #55413b;color:#e3bf98;background:#231a18;font:400 .76rem/1.5 Arial,sans-serif}
+.expansion-range{display:flex;flex-wrap:wrap;gap:5px}.expansion-range button{border:1px solid #354252;color:#afbccc;background:#0a121a;padding:8px 11px;cursor:pointer;font:700 .67rem Arial,sans-serif}.expansion-range button.active{background:rgba(217,75,91,.22);color:#fff;border-color:var(--accent)}
+.expansion-chart{height:345px;position:relative}.expansion-chart.secondary{height:245px}
+.expansion-table{width:100%;border-collapse:collapse;font:400 .75rem/1.5 Arial,sans-serif;color:#d6dce5}
+.expansion-table th,.expansion-table td{padding:10px 9px;border-bottom:1px solid #28323d;text-align:right}
+.expansion-table th:first-child,.expansion-table td:first-child{text-align:left}.expansion-table th{font-size:.68rem;color:#9eacba;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:800px){.expansion-panel{padding:14px}.expansion-chart{height:300px}.expansion-toolbar select{width:100%}}
+
 </style>
 </head>
 <body>
@@ -139,6 +161,40 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   <div class="snapshot-grid" id="jetSnapshot" data-jet hidden></div>
 </section>
 
+
+
+<!-- =========================================================
+     DAILY SPOT PRICES / REGIONAL DIFFERENTIALS (EIA)
+========================================================== -->
+<section class="section expansion-section" id="spotEiaSection">
+  <div class="section-header">
+    <div><span class="section-label">Physical Market Benchmarks · Daily</span><h2>U.S. Refined Spot Price Monitor</h2></div>
+    <div class="section-note">EIA-published daily prices. Local market specifications differ; only like-for-like NY Harbor versus Gulf Coast grades are treated as regional differentials.</div>
+  </div>
+  <div id="spotEiaStatus" class="status" role="status">Loading daily EIA spot prices…</div>
+  <div id="spotEiaContents" hidden>
+    <div id="spotEiaKpis" class="expansion-kpis"></div>
+    <div class="expansion-panel">
+      <div class="expansion-toolbar">
+        <div><h3 class="expansion-title">Daily spot benchmark prices</h3><div class="expansion-caption" id="spotEiaAsOf"></div></div>
+        <select id="spotEiaProduct" aria-label="Spot price product">
+          <option value="Gasoline">Gasoline</option><option value="Diesel">ULSD / Diesel</option><option value="Jet fuel">Jet Fuel</option>
+        </select>
+        <div class="expansion-range" id="spotEiaRange" aria-label="Spot price historical range"></div>
+      </div>
+      <div class="expansion-options" id="spotEiaSeriesToggles"></div>
+      <div class="expansion-chart"><canvas id="spotEiaChart" aria-label="Daily spot price history"></canvas></div>
+      <p class="expansion-note">All prices are $/gallon. California gasoline is reformulated RBOB and LA diesel is CARB-grade ULSD, which differ from the Gulf Coast/NY Harbor benchmarks. These are EIA-published third-party spot benchmarks, <strong>not OPIS transaction assessments</strong>. Check each series' as-of date.</p>
+    </div>
+    <div class="expansion-panel">
+      <div class="expansion-toolbar"><div><h3 class="expansion-title">Matched regional price differential</h3><div class="expansion-caption">New York Harbor minus Gulf Coast · cents per gallon · identical available trading dates</div></div>
+        <select id="spotEiaSpread" aria-label="Regional spread product"><option value="Gasoline">Conventional regular gasoline</option><option value="Diesel">ULSD No. 2</option></select>
+      </div>
+      <div class="expansion-chart secondary"><canvas id="spotEiaSpreadChart" aria-label="NY Harbor minus Gulf Coast differential"></canvas></div>
+      <p class="expansion-note">Positive: NY Harbor premium. Negative: Gulf Coast premium. Calculated only from matching observation dates. No California spread is computed across dissimilar specifications.</p>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="coverageSection" hidden>
   <div class="section-header">
@@ -204,6 +260,41 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
     </article>
   </div>
   <div class="explainer">Seasonal position is the latest inventory level relative to the average of observations within roughly two weeks of the same calendar date during the previous five years. This normalizes for each PADD's different storage scale and seasonal pattern.</div>
+</section>
+
+
+<!-- =========================================================
+     WEEKLY PADD REFINERY AND PRODUCT FUNDAMENTALS
+========================================================== -->
+<section class="section expansion-section" id="regionalEiaSection">
+  <div class="section-header">
+    <div><span class="section-label">Regional Petroleum Fundamentals · Weekly</span><h2>PADD Refining &amp; Product Flows</h2></div>
+    <div class="section-note">Five PADDs: refinery utilization, crude inputs, refinery/blender net production and imported petroleum products.</div>
+  </div>
+  <div id="regionalEiaStatus" class="status" role="status">Loading weekly regional refinery series…</div>
+  <div id="regionalEiaContents" hidden>
+    <div class="expansion-panel">
+      <div class="expansion-toolbar">
+        <div><h3 class="expansion-title" id="regionalEiaTitle">Regional refinery utilization</h3><div class="expansion-caption" id="regionalEiaAsOf"></div></div>
+        <select id="regionalEiaMetric" aria-label="Regional weekly metric">
+          <option value="utilization">Refinery Utilization</option>
+          <option value="crude_inputs">Crude Inputs</option>
+          <option value="gasoline_production">Gasoline Net Production</option>
+          <option value="distillate_production">Distillate Net Production</option>
+          <option value="jet_production">Jet Fuel Net Production</option>
+          <option value="gasoline_imports">Gasoline Imports</option>
+          <option value="distillate_imports">Distillate Imports</option>
+          <option value="jet_imports">Jet Fuel Imports</option>
+        </select>
+        <div class="expansion-range" id="regionalEiaRange" aria-label="Regional weekly historical range"></div>
+      </div>
+      <div id="regionalEiaKpis" class="expansion-kpis"></div>
+      <div id="regionalEiaToggles" class="expansion-options"></div>
+      <div class="expansion-chart"><canvas id="regionalEiaChart" aria-label="Regional weekly time series"></canvas></div>
+      <p class="expansion-note">Regional imports are foreign arrivals by PADD (not inter-PADD transfers). Production means refiner and blender <em>net</em> production. Utilization is gross refinery inputs divided by operable capacity. Regional <strong>exports are not reported weekly by PADD</strong> in EIA's comparable series; see the existing national weekly export charts above. Monthly regional exports are intentionally excluded.</p>
+      <p class="expansion-note" id="regionalEiaLimitations"></p>
+    </div>
+  </div>
 </section>
 
 <section class="section" id="gasSection" hidden>
@@ -541,6 +632,116 @@ async function init(){
    document.getElementById("status").textContent=`Unable to load refined-products data: ${err.message}`;
  }
 }
+
+// =============== DAILY SPOT AND WEEKLY PADD EXPANSION ===============
+const EXTRA = {
+ spot: {source:null, product:'Gasoline', range:'3M', visible: {}, chart:null, spreadChart:null},
+ regional: {source:null, metric:'utilization', range:'1Y', visible: {1:true,2:true,3:true,4:true,5:true}, chart:null}
+};
+const EXTRA_COLORS = {gas_gc:'#e7b45c',gas_ny:'#72a7ff',gas_la:'#d94b5b',diesel_gc:'#75d0c5',diesel_ny:'#e7b45c',diesel_la:'#bf85de',jet_gc:'#75d0c5'};
+const PADD_EXTRA_COLORS = ['#d94b5b','#e7b45c','#5fd38d','#72a7ff','#bc92dc'];
+const PADD_EXTRA_NAMES = ['East Coast','Midwest','Gulf Coast','Rocky Mountain','West Coast'];
+const REGIONAL_EXTRA_TITLES = {
+ utilization:'Refinery Utilization',crude_inputs:'Refinery Crude Inputs',gasoline_production:'Gasoline Net Production',
+ distillate_production:'Distillate Net Production',jet_production:'Jet Fuel Net Production',
+ gasoline_imports:'Gasoline Imports',distillate_imports:'Distillate Imports',jet_imports:'Jet Fuel Imports'
+};
+function extraCutoff(lastDate,range){
+ if(range==='MAX')return null;
+ let d=new Date(lastDate+'T00:00:00Z'); if(Number.isNaN(d.getTime()))return null;
+ if(range.endsWith('M'))d.setUTCMonth(d.getUTCMonth()-parseInt(range));
+ else if(range.endsWith('Y'))d.setUTCFullYear(d.getUTCFullYear()-parseInt(range));
+ return d.toISOString().slice(0,10);
+}
+function extraRangeButtons(id,values,onSelect){
+ document.getElementById(id).innerHTML=values.map(r=>`<button type="button" data-value="${r}">${r}</button>`).join('');
+ document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>onSelect(b.dataset.value));
+}
+function extraActivateRange(id,range){
+ document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b.dataset.value===range));
+}
+function extraChart(canvas,labels,datasets,yTitle){
+ return new Chart(document.getElementById(canvas),{type:'line',data:{labels,datasets},options:{
+  responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:true,labels:{color:'#c4d0db',boxWidth:12,font:{family:'Arial',size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Number(c.raw).toFixed(yTitle.includes('cents')?2:3)}`}}},
+  scales:{x:{ticks:{color:'#8796a5',maxTicksLimit:11},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#8796a5'},grid:{color:'rgba(255,255,255,.075)'},title:{display:true,text:yTitle,color:'#aeb9c7'}}}
+ }});
+}
+function renderSpot(){
+ const st=EXTRA.spot,series=st.source.series,keys=Object.keys(series).filter(k=>series[k].product===st.product&&series[k].data?.length);
+ const end=keys.map(k=>series[k].data.at(-1)?.date).sort().at(-1),cut=extraCutoff(end,st.range);
+ document.getElementById('spotEiaAsOf').textContent=`Latest ${st.product} observation: ${end||'unavailable'} · ${st.range}`;
+ document.getElementById('spotEiaSeriesToggles').innerHTML=keys.map(k=>`<label><input type="checkbox" data-key="${k}" ${st.visible[k]!==false?'checked':''}>${series[k].region} · ${series[k].specification}</label>`).join('');
+ document.querySelectorAll('#spotEiaSeriesToggles input').forEach(input=>input.onchange=()=>{st.visible[input.dataset.key]=input.checked;renderSpot()});
+ const picked=keys.filter(k=>st.visible[k]!==false), dates=[...new Set(picked.flatMap(k=>series[k].data.filter(r=>!cut||r.date>=cut).map(r=>r.date)))].sort();
+ const datasets=picked.map(k=>{const m=new Map(series[k].data.map(x=>[x.date,x.value]));return {...dataset(`${series[k].region} — ${series[k].specification}`,dates.map(d=>m.get(d)??null),EXTRA_COLORS[k]||'#f3e2cd'),spanGaps:false}});
+ if(st.chart)st.chart.destroy(); st.chart=extraChart('spotEiaChart',dates,datasets,'USD per gallon');
+ extraActivateRange('spotEiaRange',st.range);renderSpotSpread();
+}
+function renderSpotSpread(){
+ const st=EXTRA.spot, series=st.source.series, p=document.getElementById('spotEiaSpread').value;
+ const [ny,gc]=p==='Gasoline'?['gas_ny','gas_gc']:['diesel_ny','diesel_gc'];
+ if(st.spreadChart)st.spreadChart.destroy();
+ if(!series[ny]?.data?.length||!series[gc]?.data?.length){st.spreadChart=extraChart('spotEiaSpreadChart',[],[],'cents per gallon');return;}
+ const end=[series[ny].data.at(-1).date,series[gc].data.at(-1).date].sort().at(-1),cut=extraCutoff(end,st.range);
+ const gm=new Map(series[gc].data.map(r=>[r.date,r.value]));
+ const paired=series[ny].data.filter(r=>(!cut||r.date>=cut)&&gm.has(r.date)).map(r=>({date:r.date,value:(r.value-gm.get(r.date))*100}));
+ st.spreadChart=extraChart('spotEiaSpreadChart',paired.map(r=>r.date),[
+  {...dataset(`${p}: NY Harbor − Gulf Coast`,paired.map(r=>r.value),'#d94b5b'),fill:{target:{value:0},above:'rgba(217,75,91,.08)',below:'rgba(95,211,141,.08)'}}], 'cents per gallon');
+}
+function extraKpi(key,series){
+ const d=series.data||[],a=d.at(-1),b=d.at(-2),chg=a&&b?((a.value-b.value)*100):null;
+ return `<article class="expansion-kpi"><div class="tag">${series.region}<br>${series.specification}</div><div class="number">${a?'$'+a.value.toFixed(3):'—'}</div><div class="detail">${a?.date||'—'} · ${chg!=null?((chg>=0?'+':'')+chg.toFixed(2)+' ¢/gal vs prior quote'):'no prior close'}</div></article>`;
+}
+async function initSpotExtra(){
+ const status=document.getElementById('spotEiaStatus');
+ try{
+  const r=await fetch('../data/eia-refined-spot-daily.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('Daily spot data file not published yet (HTTP '+r.status+')');
+  const x=await r.json(),s=x.series||{};if(!Object.values(s).some(o=>o.data?.length))throw Error('No spot price observations in file');
+  EXTRA.spot.source=x;status.hidden=true;document.getElementById('spotEiaContents').hidden=false;
+  document.getElementById('spotEiaKpis').innerHTML=Object.entries(s).filter(([k,v])=>['gas_gc','gas_ny','diesel_gc','diesel_ny','jet_gc'].includes(k)&&v.data?.length).map(([k,v])=>extraKpi(k,v)).join('');
+  extraRangeButtons('spotEiaRange',['1M','3M','1Y','5Y','MAX'],value=>{EXTRA.spot.range=value;renderSpot()});
+  document.getElementById('spotEiaProduct').onchange=e=>{EXTRA.spot.product=e.target.value;renderSpot()};
+  document.getElementById('spotEiaSpread').onchange=renderSpotSpread;
+  renderSpot();
+ }catch(e){status.textContent='Daily spot module pending: '+e.message+'. Run the new EIA spot-price workflow once.';}
+}
+function renderRegionalExtra(){
+ const st=EXTRA.regional,s=st.source.series,metric=st.metric;
+ document.getElementById('regionalEiaTitle').textContent=REGIONAL_EXTRA_TITLES[metric]+' by PADD';
+ let entries=Array.from({length:5},(_,i)=>({n:i+1,series:s[`padd${i+1}_${metric}`]}));
+ const end=entries.map(x=>x.series?.data?.at(-1)?.date).filter(Boolean).sort().at(-1);
+ const cut=extraCutoff(end,st.range),isPct=metric==='utilization';
+ document.getElementById('regionalEiaAsOf').textContent=`Latest reported: ${end||'—'} · ${isPct?'Percent utilization':'Million barrels per day'}`;
+ document.getElementById('regionalEiaKpis').innerHTML=entries.map(({n,series})=>{
+  const a=series?.data?.at(-1),b=series?.data?.at(-2),diff=a&&b?a.value-b.value:null;
+  return `<article class="expansion-kpi"><div class="tag">PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}</div><div class="number">${a?a.value.toFixed(isPct?1:3):'—'}${isPct?'%':''}</div><div class="detail">${a?.date||'Not available'} ${diff==null?'':' · '+(diff>=0?'+':'')+diff.toFixed(isPct?1:3)+(isPct?' pts':' M b/d')+' WoW'}</div></article>`;
+ }).join('');
+ document.getElementById('regionalEiaToggles').innerHTML=entries.map(({n})=>`<label><input type="checkbox" data-padd="${n}" ${st.visible[n]?'checked':''}>PADD ${n} · ${PADD_EXTRA_NAMES[n-1]}</label>`).join('');
+ document.querySelectorAll('#regionalEiaToggles input').forEach(input=>input.onchange=()=>{st.visible[input.dataset.padd]=input.checked;renderRegionalExtra()});
+ const selected=entries.filter(({n,series})=>st.visible[n]&&series?.data?.length);
+ const dates=[...new Set(selected.flatMap(({series})=>series.data.filter(r=>!cut||r.date>=cut).map(r=>r.date)))].sort();
+ const datasets=selected.map(({n,series})=>{const m=new Map(series.data.map(r=>[r.date,r.value]));return {...dataset(`PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}`,dates.map(d=>m.get(d)??null),PADD_EXTRA_COLORS[n-1]),spanGaps:false}});
+ if(st.chart)st.chart.destroy();st.chart=extraChart('regionalEiaChart',dates,datasets,isPct?'Percent utilization':'Million barrels per day');
+ extraActivateRange('regionalEiaRange',st.range);
+}
+async function initRegionalExtra(){
+ const status=document.getElementById('regionalEiaStatus');
+ try{
+  const r=await fetch('../data/eia-refined-regional-weekly.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('Weekly PADD data file not published yet (HTTP '+r.status+')');
+  const x=await r.json();if(!Object.values(x.series||{}).some(o=>o.data?.length))throw Error('No regional observations in file');
+  EXTRA.regional.source=x;status.hidden=true;document.getElementById('regionalEiaContents').hidden=false;
+  document.getElementById('regionalEiaMetric').onchange=e=>{EXTRA.regional.metric=e.target.value;renderRegionalExtra()};
+  extraRangeButtons('regionalEiaRange',['1Y','5Y','10Y','MAX'],value=>{EXTRA.regional.range=value;renderRegionalExtra()});
+  document.getElementById('regionalEiaLimitations').textContent=x.failed_series?.length?`${x.failed_series.length} optional regional series failed in the last refresh; cached series may have been retained. Check each PADD date and the workflow log.`:'';
+  renderRegionalExtra();
+ }catch(e){status.textContent='Weekly PADD module pending: '+e.message+'. Run the new regional EIA workflow once.';}
+}
+initSpotExtra();
+initRegionalExtra();
+
 init();
 </script>
 </body>
