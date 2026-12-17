@@ -42,7 +42,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 .metric .change.up{color:var(--positive)} .metric .change.down{color:var(--negative)} .metric .change.flat{color:var(--muted)}
 .product-title{display:flex;align-items:center;gap:12px}
 .product-dot{width:11px;height:11px;border-radius:50%}
-.gas{background:var(--gold)} .diesel{background:var(--blue)}
+.gas{background:var(--gold)} .diesel{background:var(--blue)} .jet{background:#75d0c5}
 .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
 .chart-card{border:1px solid var(--border);background:var(--panel);padding:22px;min-width:0}
 .chart-card.wide{grid-column:1/-1}
@@ -53,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 .range button{border:1px solid #2b3744;background:#0b1118;color:#9eabb9;padding:7px 9px;cursor:pointer;font:700 .63rem Arial,sans-serif;text-transform:uppercase}
 .range button:hover,.range button.active{color:#fff;border-color:#6b7887;background:#17212c}
 .canvas-wrap{position:relative;height:330px}.wide .canvas-wrap{height:390px}
-.analysis-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.analysis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .analysis-card{padding:22px;border:1px solid var(--border);background:var(--panel2)}
 .analysis-card .label{color:var(--muted);font:700 .66rem Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .analysis-card .big{margin-top:10px;font:700 1.65rem Arial,sans-serif}
@@ -64,7 +64,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 @media(max-width:800px){.site-nav{height:auto}.nav-inner{padding:22px 0;align-items:flex-start;flex-direction:column;gap:14px}.nav-links{gap:16px;flex-wrap:wrap}.nav-links a{padding:5px 0}.hero-inner{padding:55px 0 42px}.chart-grid{grid-template-columns:1fr}.snapshot-grid{grid-template-columns:repeat(2,1fr)}.section-header{align-items:start;flex-direction:column}.section-note{text-align:left}.wide .canvas-wrap,.canvas-wrap{height:300px}}
 @media(max-width:520px){.snapshot-grid,.analysis-grid{grid-template-columns:1fr}.hero h1{font-size:3rem}}
 
-.inventory-coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.inventory-coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
 .coverage-card{position:relative;overflow:hidden;padding:26px;border:1px solid var(--border);background:linear-gradient(145deg,#121b25,#0c1219)}
 .coverage-card::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-90px;top:-100px;background:rgba(255,255,255,.025)}
 .coverage-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -93,7 +93,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 @media(max-width:800px){.inventory-coverage-grid{grid-template-columns:1fr}.padd-grid{grid-template-columns:repeat(2,1fr)}.padd-toolbar{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.padd-grid{grid-template-columns:1fr}.coverage-meta{grid-template-columns:1fr}}
 
-.padd-map-panel{border:1px solid var(--border);background:var(--panel);padding:22px;margin-bottom:18px}.padd-map-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:14px}.padd-map-head h3{margin:0}.padd-map-head p{margin:6px 0 0;color:var(--muted);font:400 .76rem Arial,sans-serif}.map-metric{display:flex;gap:6px}.map-metric button{border:1px solid #2b3744;background:#0b1118;color:#9eabb9;padding:8px 10px;cursor:pointer;font:700 .63rem Arial,sans-serif;text-transform:uppercase}.map-metric button.active{color:#fff;background:#17212c}.padd-map-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr);gap:18px}.padd-map-wrap{position:relative;min-height:420px;background:#0b1118;border:1px solid rgba(255,255,255,.06)}#paddMap{width:100%;height:420px;display:block}.padd-state{stroke:#090d12;stroke-width:.8;cursor:pointer}.padd-state:hover,.padd-state.selected{stroke:#fff;stroke-width:1.7}.padd-boundary{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;pointer-events:none}.padd-map-label{fill:#fff;font:700 12px Arial,sans-serif;text-anchor:middle;pointer-events:none}.map-watermark{position:absolute;right:12px;bottom:10px;color:rgba(255,255,255,.16);font:700 11px Arial,sans-serif}.map-detail{background:#0d141c;border:1px solid rgba(255,255,255,.08);padding:22px}.map-detail h4{margin:7px 0 0;font-size:1.35rem}.map-big{margin-top:22px;font:700 2.25rem Arial,sans-serif}.map-unit{color:var(--subtle);font:400 .7rem Arial,sans-serif}.map-detail-grid{display:grid;gap:11px;margin-top:20px;padding-top:17px;border-top:1px solid rgba(255,255,255,.08)}.map-detail-row{display:flex;justify-content:space-between;gap:12px}.map-detail-row span:first-child{color:var(--subtle);font:700 .62rem Arial,sans-serif;text-transform:uppercase}.map-detail-row span:last-child{font:700 .76rem Arial,sans-serif}.map-legend{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--subtle);font:400 .68rem Arial,sans-serif}.map-legend-bar{height:8px;flex:1;max-width:250px;background:linear-gradient(90deg,#8d3543,#343e49,#34795a);border-radius:8px}@media(max-width:900px){.padd-map-layout{grid-template-columns:1fr}.padd-map-head{flex-direction:column}}</style>
+.padd-map-panel{border:1px solid var(--border);background:var(--panel);padding:22px;margin-bottom:18px}.padd-map-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:14px}.padd-map-head h3{margin:0}.padd-map-head p{margin:6px 0 0;color:var(--muted);font:400 .76rem Arial,sans-serif}.map-metric{display:flex;gap:6px}.map-metric button{border:1px solid #2b3744;background:#0b1118;color:#9eabb9;padding:8px 10px;cursor:pointer;font:700 .63rem Arial,sans-serif;text-transform:uppercase}.map-metric button.active{color:#fff;background:#17212c}.padd-map-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr);gap:18px}.padd-map-wrap{position:relative;min-height:420px;background:#0b1118;border:1px solid rgba(255,255,255,.06)}#paddMap{width:100%;height:420px;display:block}.padd-state{stroke:#090d12;stroke-width:.8;cursor:pointer}.padd-state:hover,.padd-state.selected{stroke:#fff;stroke-width:1.7}.padd-boundary{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;pointer-events:none}.padd-map-label{fill:#fff;font:700 12px Arial,sans-serif;text-anchor:middle;pointer-events:none}.map-watermark{position:absolute;right:12px;bottom:10px;color:rgba(255,255,255,.16);font:700 11px Arial,sans-serif}.map-detail{background:#0d141c;border:1px solid rgba(255,255,255,.08);padding:22px}.map-detail h4{margin:7px 0 0;font-size:1.35rem}.map-big{margin-top:22px;font:700 2.25rem Arial,sans-serif}.map-unit{color:var(--subtle);font:400 .7rem Arial,sans-serif}.map-detail-grid{display:grid;gap:11px;margin-top:20px;padding-top:17px;border-top:1px solid rgba(255,255,255,.08)}.map-detail-row{display:flex;justify-content:space-between;gap:12px}.map-detail-row span:first-child{color:var(--subtle);font:700 .62rem Arial,sans-serif;text-transform:uppercase}.map-detail-row span:last-child{font:700 .76rem Arial,sans-serif}.map-legend{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--subtle);font:400 .68rem Arial,sans-serif}.map-legend-bar{height:8px;flex:1;max-width:250px;background:linear-gradient(90deg,#8d3543,#343e49,#34795a);border-radius:8px}@media(max-width:900px){.padd-map-layout{grid-template-columns:1fr}.padd-map-head{flex-direction:column}}.coverage-history{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#jetStatus{margin:0 0 14px;text-align:left}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <nav class="site-nav">
@@ -111,9 +114,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   <div class="hero-inner">
     <span class="eyebrow">Agitlytics • U.S. Petroleum Markets</span>
     <h1>U.S. Refined Products Monitor</h1>
-    <p>Weekly gasoline and distillate market conditions from the U.S. Energy Information Administration. Track production, domestic product supplied, imports, exports, inventories, and the changing relationship between U.S. consumption and foreign demand.</p>
+    <p>Weekly gasoline, distillate, and kerosene-type jet fuel market conditions from the U.S. Energy Information Administration. Track production, domestic product supplied, imports, exports, inventories, and the changing relationship between U.S. consumption and foreign demand.</p>
     <div class="hero-meta">
-      <span class="pill">Gasoline</span><span class="pill">Distillate / Diesel</span><span class="pill">Weekly EIA Data</span><span class="pill" id="reportDate">Latest report: —</span>
+      <span class="pill">Gasoline</span><span class="pill">Distillate / Diesel</span><span class="pill">Jet Fuel</span><span class="pill">Weekly EIA Data</span><span class="pill" id="reportDate">Latest report: —</span>
     </div>
   </div>
 </header>
@@ -131,6 +134,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   <div class="snapshot-grid" id="gasSnapshot"></div>
   <div class="product-title" style="margin-top:28px"><span class="product-dot diesel"></span><h3>Distillate / Diesel</h3></div>
   <div class="snapshot-grid" id="dieselSnapshot"></div>
+  <div class="product-title" style="margin-top:28px"><span class="product-dot jet"></span><h3>Jet Fuel</h3></div>
+  <div id="jetStatus" class="section-note" role="status"></div>
+  <div class="snapshot-grid" id="jetSnapshot" data-jet hidden></div>
 </section>
 
 
@@ -143,9 +149,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   <div class="inventory-coverage-grid">
     <article class="coverage-card" id="gasCoverageCard"></article>
     <article class="coverage-card" id="dieselCoverageCard"></article>
+    <article class="coverage-card" id="jetCoverageCard" data-jet hidden></article>
   </div>
 
-  <div class="chart-grid">
+  <div class="chart-grid coverage-history">
     <article class="chart-card">
       <div class="chart-head">
         <div><h3>Gasoline Days of Supply</h3><p>Stocks ÷ trailing four-week average product supplied</p></div>
@@ -160,19 +167,27 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
       </div>
       <div class="canvas-wrap"><canvas id="dieselDaysSupply"></canvas></div>
     </article>
+    <article class="chart-card" data-jet hidden>
+      <div class="chart-head">
+        <div><h3>Jet Fuel Days of Supply</h3><p>Stocks ÷ trailing four-week average product supplied</p></div>
+        <div class="range" data-chart="jetDaysSupply"></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="jetDaysSupply"></canvas></div>
+    </article>
   </div>
 </section>
 
 <section class="section" id="paddSection" hidden>
   <div class="section-header">
     <div><span class="section-label">Regional Inventories</span><h2>PADD Regional Monitor</h2></div>
-    <div class="section-note">Track gasoline and distillate inventories across the five Petroleum Administration for Defense Districts. Seasonal position compares each region with its own five-year norm for the same part of the year.</div>
+    <div class="section-note">Track gasoline, distillate, and jet fuel inventories across the five Petroleum Administration for Defense Districts. Seasonal position compares each region with its own five-year norm for the same part of the year.</div>
   </div>
 
   <div class="padd-toolbar">
     <div class="toggle-group" id="paddToggle">
       <button class="active" data-product="gasoline">Gasoline</button>
       <button data-product="distillate">Distillate / Diesel</button>
+      <button data-product="jet" data-jet hidden>Jet Fuel</button>
     </div>
   </div>
 
@@ -215,6 +230,18 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   </div>
 </section>
 
+<section class="section" id="jetSection" data-jet hidden>
+  <div class="section-header">
+    <div><span class="section-label">Jet Fuel</span><h2>U.S. Jet Fuel Market</h2></div>
+    <div class="section-note">EIA reports weekly refinery and blender net production, product supplied, imports, exports, and ending stocks for kerosene-type jet fuel.</div>
+  </div>
+  <div class="chart-grid">
+    <article class="chart-card"><div class="chart-head"><div><h3>Production vs. Domestic Product Supplied</h3><p>Million barrels per day</p></div><div class="range" data-chart="jetBalance"></div></div><div class="canvas-wrap"><canvas id="jetBalance"></canvas></div></article>
+    <article class="chart-card"><div class="chart-head"><div><h3>Imports vs. Exports</h3><p>Million barrels per day</p></div><div class="range" data-chart="jetTrade"></div></div><div class="canvas-wrap"><canvas id="jetTrade"></canvas></div></article>
+    <article class="chart-card wide"><div class="chart-head"><div><h3>Kerosene-Type Jet Fuel Stocks</h3><p>Million barrels</p></div><div class="range" data-chart="jetStocks"></div></div><div class="canvas-wrap"><canvas id="jetStocks"></canvas></div></article>
+  </div>
+</section>
+
 <section class="section" id="analysisSection" hidden>
   <div class="section-header">
     <div><span class="section-label">Trade & Supply</span><h2>Current Balance Indicators</h2></div>
@@ -222,7 +249,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
   </div>
   <div class="analysis-grid" id="analysisCards"></div>
   <div class="chart-grid">
-    <article class="chart-card wide"><div class="chart-head"><div><h3>Domestic Product Supplied vs. Exports</h3><p>Gasoline and distillate, million barrels per day</p></div><div class="range" data-chart="demandExports"></div></div><div class="canvas-wrap"><canvas id="demandExports"></canvas></div></article>
+    <article class="chart-card wide"><div class="chart-head"><div><h3>Domestic Product Supplied vs. Exports</h3><p>Million barrels per day</p></div><div class="range" data-chart="demandExports"></div></div><div class="canvas-wrap"><canvas id="demandExports"></canvas></div></article>
   </div>
 </section>
 </main>
@@ -231,7 +258,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 
 <script>
 const DATA_URL = "../data/eia-oil-supply-demand.json";
-const COLORS = {gas:"#e7b45c", diesel:"#72a7ff", demand:"#d94b5b", imports:"#5fd38d", exports:"#ff7a7a", grid:"rgba(255,255,255,.075)", text:"#9ba8b7"};
+const COLORS = {gas:"#e7b45c", diesel:"#72a7ff", jet:"#75d0c5", demand:"#d94b5b", imports:"#5fd38d", exports:"#ff7a7a", grid:"rgba(255,255,255,.075)", text:"#9ba8b7"};
 const charts = {};
 const chartSpecs = {};
 
@@ -297,6 +324,7 @@ function addRangeButtons(){
 function rolling4Map(series){
   const out=new Map(), d=series?.data||[];
   for(let i=3;i<d.length;i++){
+    if (Date.parse(d[i].date) - Date.parse(d[i-3].date) !== 21 * 86400000) continue;
     const avg=(d[i].value+d[i-1].value+d[i-2].value+d[i-3].value)/4;
     out.set(d[i].date,avg);
   }
@@ -335,7 +363,7 @@ function getISOYearWeek(dateString){
  const d=new Date(dateString+"T00:00:00Z"),t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())); const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const year=t.getUTCFullYear(),ys=new Date(Date.UTC(year,0,1));return {year,week:Math.ceil((((t-ys)/86400000)+1)/7)};
 }
 function buildDOSSeasonal(data){
- if(!data?.length)return null;const cy=getISOYearWeek(data.at(-1).date).year,yrs=[cy-5,cy-4,cy-3,cy-2,cy-1],by={};data.forEach(x=>{const i=getISOYearWeek(x.date);(by[i.year]??={})[i.week]=Number(x.value)});const labels=[],current=[],avg=[],min=[],max=[];for(let w=1;w<=52;w++){labels.push("Week "+w);const v=yrs.map(y=>by[y]?.[w]).filter(Number.isFinite),c=by[cy]?.[w];current.push(Number.isFinite(c)?c:null);avg.push(v.length?v.reduce((a,b)=>a+b,0)/v.length:null);min.push(v.length?Math.min(...v):null);max.push(v.length?Math.max(...v):null)}return{labels,current,avg,min,max,cy};
+ if(!data?.length)return null;const cy=getISOYearWeek(data.at(-1).date).year,yrs=[cy-5,cy-4,cy-3,cy-2,cy-1],by={};data.forEach(x=>{const i=getISOYearWeek(x.date);(by[i.year]??={})[i.week]=Number(x.value)});const labels=[],current=[],avg=[],min=[],max=[];for(let w=1;w<=getISOYearWeek(cy+"-12-28").week;w++){labels.push("Week "+w);const v=yrs.map(y=>by[y]?.[w]).filter(Number.isFinite),c=by[cy]?.[w];current.push(Number.isFinite(c)?c:null);avg.push(v.length?v.reduce((a,b)=>a+b,0)/v.length:null);min.push(v.length?Math.min(...v):null);max.push(v.length?Math.max(...v):null)}return{labels,current,avg,min,max,cy};
 }
 function renderDOSSeasonal(id,data,color){
  const s=buildDOSSeasonal(data);if(!s)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type:"line",data:{labels:s.labels,datasets:[{label:"5-Year Maximum",data:s.max,borderWidth:0,pointRadius:0,fill:false},{label:"5-Year Range",data:s.min,borderWidth:0,pointRadius:0,fill:"-1",backgroundColor:"rgba(140,153,168,.14)"},{label:"5-Year Average",data:s.avg,borderColor:"#94a3b8",borderDash:[7,6],borderWidth:2,pointRadius:0,tension:.25},{label:String(s.cy),data:s.current,borderColor:color,backgroundColor:color,borderWidth:3,pointRadius:2,pointHoverRadius:5,spanGaps:false,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#c9d0d8",boxWidth:12,font:{family:"Arial",size:11},filter:i=>i.text!=="5-Year Maximum"}},tooltip:{callbacks:{label:c=>c.raw===null?null:`${c.dataset.label}: ${Number(c.parsed.y).toFixed(1)} days`}}},scales:{x:{ticks:{color:COLORS.text,maxTicksLimit:13},grid:{color:COLORS.grid}},y:{ticks:{color:COLORS.text,callback:v=>Number(v).toFixed(1)},grid:{color:COLORS.grid},title:{display:true,text:"Days of supply",color:COLORS.text}}}}});
@@ -360,6 +388,7 @@ const PADD_META=[
   {n:4,name:"Rocky Mountain"},
   {n:5,name:"West Coast"}
 ];
+const productNames = {gasoline:"Gasoline", distillate:"Distillate", jet:"Jet Fuel"};
 let paddProduct="gasoline";
 let allSeries=null;
 function paddSeriesKey(n,product){return `padd${n}_${product}_stocks`}
@@ -367,7 +396,7 @@ const STATE_PADD={"01":3,"02":5,"04":5,"05":3,"06":5,"08":4,"09":1,"10":1,"11":1
 let mapMetricMode="seasonal",selectedPadd=3,usAtlasCache=null;
 function paddMetrics(n){const ser=allSeries?.[paddSeriesKey(n,paddProduct)];if(!ser)return null;const cur=latest(ser),prev=previous(ser),yr=cur?valueOneYearAgo(ser.data,cur.date):null,avg=seasonalFiveYearAverage(ser.data,cur);return{cur,wow:cur&&prev?changePct(cur.value,prev.value):null,yoy:cur&&yr?changePct(cur.value,yr.value):null,seasonal:cur&&avg?changePct(cur.value,avg):null}}
 function mapColor(v,mode){if(v==null)return"#29323c";if(mode==="inventory"){const a=PADD_META.map(p=>paddMetrics(p.n)?.cur?.value).filter(Number.isFinite),lo=Math.min(...a),hi=Math.max(...a),t=hi===lo?.5:(v-lo)/(hi-lo);return d3.interpolateRgb("#263545","#d9a64c")(t)}const t=Math.max(-20,Math.min(20,v));return t<0?d3.interpolateRgb("#343e49","#8d3543")(-t/20):d3.interpolateRgb("#343e49","#34795a")(t/20)}
-function updateMapDetail(){const p=PADD_META.find(x=>x.n===selectedPadd),m=paddMetrics(selectedPadd);if(!p||!m)return;document.getElementById("mapDetail").innerHTML=`<div class="padd-number">PADD ${p.n}</div><h4>${p.name}</h4><div class="map-big">${m.cur?.value.toFixed(3)??"—"}</div><div class="map-unit">million barrels • ${paddProduct==="gasoline"?"gasoline":"distillate"}</div><div class="map-detail-grid"><div class="map-detail-row"><span>WoW</span><span class="${changeClass(m.wow)}">${signed(m.wow)}</span></div><div class="map-detail-row"><span>YoY</span><span class="${changeClass(m.yoy)}">${signed(m.yoy)}</span></div><div class="map-detail-row"><span>vs 5Y seasonal avg</span><span class="${changeClass(m.seasonal)}">${signed(m.seasonal)}</span></div></div>`}
+function updateMapDetail(){const p=PADD_META.find(x=>x.n===selectedPadd),m=paddMetrics(selectedPadd);if(!p||!m)return;document.getElementById("mapDetail").innerHTML=`<div class="padd-number">PADD ${p.n}</div><h4>${p.name}</h4><div class="map-big">${m.cur?.value.toFixed(3)??"—"}</div><div class="map-unit">million barrels • ${productNames[paddProduct].toLowerCase()}</div><div class="map-detail-grid"><div class="map-detail-row"><span>WoW</span><span class="${changeClass(m.wow)}">${signed(m.wow)}</span></div><div class="map-detail-row"><span>YoY</span><span class="${changeClass(m.yoy)}">${signed(m.yoy)}</span></div><div class="map-detail-row"><span>vs 5Y seasonal avg</span><span class="${changeClass(m.seasonal)}">${signed(m.seasonal)}</span></div></div>`}
 async function renderPaddMap(){const el=document.getElementById("paddMap");if(!el||!allSeries)return;try{if(!usAtlasCache){const r=await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json");usAtlasCache=await r.json()}const w=Math.max(320,el.parentElement.clientWidth),ht=420,svg=d3.select(el);svg.selectAll("*").remove();svg.attr("viewBox",`0 0 ${w} ${ht}`);const states=topojson.feature(usAtlasCache,usAtlasCache.objects.states).features.filter(f=>STATE_PADD[String(f.id).padStart(2,"0")]);const fc={type:"FeatureCollection",features:states},proj=d3.geoAlbersUsa().fitExtent([[15,15],[w-15,ht-15]],fc),path=d3.geoPath(proj),g=svg.append("g");g.selectAll("path").data(states).join("path").attr("class",d=>`padd-state ${STATE_PADD[String(d.id).padStart(2,"0")]===selectedPadd?"selected":""}`).attr("d",path).attr("fill",d=>{const m=paddMetrics(STATE_PADD[String(d.id).padStart(2,"0")]);return mapColor(mapMetricMode==="seasonal"?m?.seasonal:m?.cur?.value,mapMetricMode)}).on("click",(e,d)=>{selectedPadd=STATE_PADD[String(d.id).padStart(2,"0")];renderPaddMap()}).append("title").text(d=>{const n=STATE_PADD[String(d.id).padStart(2,"0")],m=paddMetrics(n);return`PADD ${n}: ${m?.cur?.value.toFixed(3)??"—"} MMbbl; ${signed(m?.seasonal)} vs 5Y seasonal avg`});const mesh=topojson.mesh(usAtlasCache,usAtlasCache.objects.states,(a,b)=>a!==b&&STATE_PADD[String(a.id).padStart(2,"0")]!==STATE_PADD[String(b.id).padStart(2,"0")]);g.append("path").datum(mesh).attr("class","padd-boundary").attr("d",path);PADD_META.forEach(p=>{const sub={type:"FeatureCollection",features:states.filter(f=>STATE_PADD[String(f.id).padStart(2,"0")]===p.n)},c=path.centroid(sub);if(isFinite(c[0]))g.append("text").attr("class","padd-map-label").attr("x",c[0]).attr("y",c[1]).text(`PADD ${p.n}`)});updateMapDetail();document.getElementById("mapLegend").innerHTML=mapMetricMode==="seasonal"?'<span>Tighter vs 5Y</span><div class="map-legend-bar"></div><span>Higher vs 5Y</span>':'<span>Lower inventory</span><div class="map-legend-bar" style="background:linear-gradient(90deg,#263545,#d9a64c)"></div><span>Higher inventory</span>'}catch(e){document.getElementById("mapDetail").innerHTML=`<div class="padd-number">Map unavailable</div><p class="explainer">${e.message}</p>`}}
 
 function renderPaddCards(){
@@ -395,7 +424,7 @@ function renderPaddHistory(range="5Y"){
   const maps=series.map(x=>new Map(x.data.map(d=>[d.date,d.value])));
   const palette=["#d94b5b","#e7b45c","#72a7ff","#5fd38d","#c58cff"];
   buildLine("paddHistory",dates,PADD_META.map((p,i)=>dataset(`PADD ${p.n} — ${p.name}`,dates.map(d=>maps[i].get(d)??null),palette[i])));
-  document.getElementById("paddChartTitle").textContent=`Regional ${paddProduct==="gasoline"?"Gasoline":"Distillate"} Inventories`;
+  document.getElementById("paddChartTitle").textContent=`Regional ${productNames[paddProduct]} Inventories`;
   document.querySelectorAll('.range[data-chart="paddHistory"] button').forEach(b=>b.classList.toggle("active",b.dataset.range===range));
 }
 
@@ -409,15 +438,28 @@ async function init(){
   const json=await res.json(), s=json.series;
   const required=["gasoline_production","gasoline_product_supplied","gasoline_imports","gasoline_exports","gasoline_stocks","distillate_production","distillate_product_supplied","distillate_imports","distillate_exports","distillate_stocks",...Array.from({length:5},(_,i)=>`padd${i+1}_gasoline_stocks`),...Array.from({length:5},(_,i)=>`padd${i+1}_distillate_stocks`)];
   const missing=required.filter(k=>!s[k]?.data?.length); if(missing.length)throw new Error(`Missing series: ${missing.join(", ")}`);
+  const jetKeys = [
+    "jet_production", "jet_product_supplied", "jet_imports", "jet_exports", "jet_stocks",
+    ...PADD_META.map(p => paddSeriesKey(p.n, "jet"))
+  ];
+  let jetWeek = null;
+  if (jetKeys.every(key => s[key]?.data?.length)) {
+    const dates = jetKeys.map(key => new Set(s[key].data.map(row => row.date)));
+    jetWeek = s.jet_stocks.data.slice().reverse().find(row => dates.every(set => set.has(row.date)))?.date;
+  }
+  if (jetWeek) {
+    for (const key of jetKeys) {
+      s[key] = {...s[key], data:s[key].data.filter(row => row.date <= jetWeek)};
+    }
+    document.querySelectorAll("[data-jet]").forEach(el => el.hidden = false);
+  }
+  const jetStatus = document.getElementById("jetStatus");
+  jetStatus.textContent = jetWeek ? 'Week ending ' + jetWeek : 'Weekly jet fuel data are unavailable in this feed.';
   document.getElementById("status").hidden=true;
   ["snapshot","coverageSection","paddSection","gasSection","dieselSection","analysisSection"].forEach(id=>document.getElementById(id).hidden=false);
   document.getElementById("reportDate").textContent=`Latest report: ${json.latest_date||"—"}`;
 
    allSeries=s;
-   const gasDOS=daysSupplySeries(s.gasoline_stocks,s.gasoline_product_supplied);
-   const dieselDOS=daysSupplySeries(s.distillate_stocks,s.distillate_product_supplied);
-   document.getElementById("gasCoverageCard").innerHTML=coverageCard("Gasoline","gas",gasDOS);
-   document.getElementById("dieselCoverageCard").innerHTML=coverageCard("Distillate / Diesel","diesel",dieselDOS);
    renderPaddCards();
    document.querySelectorAll("#mapMetric button").forEach(btn=>btn.onclick=()=>{mapMetricMode=btn.dataset.mapmetric;document.querySelectorAll("#mapMetric button").forEach(b=>b.classList.toggle("active",b===btn));renderPaddMap()});
    renderPaddMap();
@@ -428,51 +470,74 @@ async function init(){
    });
 
 
-  document.getElementById("gasSnapshot").innerHTML=
-    metric("Production",s.gasoline_production,"million bbl/day")+
-    metric("Product Supplied",s.gasoline_product_supplied,"million bbl/day")+
-    metric("Imports",s.gasoline_imports,"million bbl/day")+
-    metric("Exports",s.gasoline_exports,"million bbl/day")+
-    metric("Stocks",s.gasoline_stocks,"million barrels");
+  const products = [
+    {key:"gasoline", id:"gas", name:"Gasoline", color:COLORS.gas, exportColor:"#ff9c67"},
+    {key:"distillate", id:"diesel", name:"Distillate", color:COLORS.diesel, exportColor:COLORS.exports}
+  ];
+  if (jetWeek) products.push({key:"jet", id:"jet", name:"Jet Fuel", color:COLORS.jet, exportColor:"#c58cff"});
+  chartSpecs.paddHistory = {render:renderPaddHistory};
 
-  document.getElementById("dieselSnapshot").innerHTML=
-    metric("Production",s.distillate_production,"million bbl/day")+
-    metric("Product Supplied",s.distillate_product_supplied,"million bbl/day")+
-    metric("Imports",s.distillate_imports,"million bbl/day")+
-    metric("Exports",s.distillate_exports,"million bbl/day")+
-    metric("Stocks",s.distillate_stocks,"million barrels");
+  for (const {key, id, name, color} of products) {
+    const production = s[key + "_production"];
+    const supplied = s[key + "_product_supplied"];
+    const imports = s[key + "_imports"];
+    const exports = s[key + "_exports"];
+    const stocks = s[key + "_stocks"];
+    const flowUnit = "million bbl/day";
+    document.getElementById(id + "Snapshot").innerHTML = [
+      metric("Production", production, flowUnit), metric("Product Supplied", supplied, flowUnit),
+      metric("Imports", imports, flowUnit), metric("Exports", exports, flowUnit),
+      metric("Stocks", stocks, "million barrels")
+    ].join("");
 
-  const gp=latest(s.gasoline_production).value, gi=latest(s.gasoline_imports).value, ge=latest(s.gasoline_exports).value;
-  const dp=latest(s.distillate_production).value, di=latest(s.distillate_imports).value, de=latest(s.distillate_exports).value;
-  const gnet=ge-gi,dnet=de-di,gshare=ge/gp*100,dshare=de/dp*100;
-  document.getElementById("analysisCards").innerHTML=`
-   <div class="analysis-card"><div class="label">Gasoline Net Exports</div><div class="big">${fmt(gnet)} mb/d</div><p>Exports minus imports.</p></div>
-   <div class="analysis-card"><div class="label">Gasoline Export Share</div><div class="big">${gshare.toFixed(1)}%</div><p>Exports as a share of reported production.</p></div>
-   <div class="analysis-card"><div class="label">Distillate Net Exports</div><div class="big">${fmt(dnet)} mb/d</div><p>Exports minus imports.</p></div>
-   <div class="analysis-card"><div class="label">Distillate Export Share</div><div class="big">${dshare.toFixed(1)}%</div><p>Exports as a share of reported production.</p></div>`;
+    const days = daysSupplySeries(stocks, supplied);
+    const coverageName = key === "distillate" ? "Distillate / Diesel" : name;
+    document.getElementById(id + "CoverageCard").innerHTML = coverageCard(coverageName, id, days);
+    const daysId = id + "DaysSupply";
+    chartSpecs[daysId] = {render(range) {
+      if (range === "1Y") return renderDOSSeasonal(daysId, days, color);
+      const rows = filtered(days, range);
+      buildLine(daysId, rows.map(x => x.date), [dataset(name + " Days of Supply", rows.map(x => x.value), color)]);
+    }};
+    for (const [suffix, a, b, labelA, labelB, colorA, colorB] of [
+      ["Balance", production, supplied, "Production", "Product Supplied", color, COLORS.demand],
+      ["Trade", imports, exports, "Imports", "Exports", COLORS.imports, COLORS.exports]
+    ]) {
+      const chartId = id + suffix;
+      chartSpecs[chartId] = {render(range) {
+        const rows = paired(a, b, range);
+        buildLine(chartId, rows.map(x => x.date), [
+          dataset(labelA, rows.map(x => x.a), colorA), dataset(labelB, rows.map(x => x.b), colorB)
+        ]);
+      }};
+    }
+    chartSpecs[id + "Stocks"] = {render(range) {
+      const rows = filtered(stocks.data, range);
+      buildLine(id + "Stocks", rows.map(x => x.date), [dataset(name + " Stocks", rows.map(x => x.value), color)]);
+    }};
 
-  chartSpecs.gasDaysSupply={render:r=>{if(r==="1Y"){renderDOSSeasonal("gasDaysSupply",gasDOS,COLORS.gas);return;}const x=filtered(gasDOS,r);buildLine("gasDaysSupply",x.map(z=>z.date),[dataset("Gasoline Days of Supply",x.map(z=>z.value),COLORS.gas)])}};
-   chartSpecs.dieselDaysSupply={render:r=>{if(r==="1Y"){renderDOSSeasonal("dieselDaysSupply",dieselDOS,COLORS.diesel);return;}const x=filtered(dieselDOS,r);buildLine("dieselDaysSupply",x.map(z=>z.date),[dataset("Distillate Days of Supply",x.map(z=>z.value),COLORS.diesel)])}};
-   chartSpecs.paddHistory={render:r=>renderPaddHistory(r)};
-   chartSpecs.gasBalance={render:r=>{const x=paired(s.gasoline_production,s.gasoline_product_supplied,r);buildLine("gasBalance",x.map(z=>z.date),[dataset("Production",x.map(z=>z.a),COLORS.gas),dataset("Product Supplied",x.map(z=>z.b),COLORS.demand)])}};
-  chartSpecs.gasTrade={render:r=>{const x=paired(s.gasoline_imports,s.gasoline_exports,r);buildLine("gasTrade",x.map(z=>z.date),[dataset("Imports",x.map(z=>z.a),COLORS.imports),dataset("Exports",x.map(z=>z.b),COLORS.exports)])}};
-  chartSpecs.gasStocks={render:r=>{const x=filtered(s.gasoline_stocks.data,r);buildLine("gasStocks",x.map(z=>z.date),[dataset("Gasoline Stocks",x.map(z=>z.value),COLORS.gas)])}};
-  chartSpecs.dieselBalance={render:r=>{const x=paired(s.distillate_production,s.distillate_product_supplied,r);buildLine("dieselBalance",x.map(z=>z.date),[dataset("Production",x.map(z=>z.a),COLORS.diesel),dataset("Product Supplied",x.map(z=>z.b),COLORS.demand)])}};
-  chartSpecs.dieselTrade={render:r=>{const x=paired(s.distillate_imports,s.distillate_exports,r);buildLine("dieselTrade",x.map(z=>z.date),[dataset("Imports",x.map(z=>z.a),COLORS.imports),dataset("Exports",x.map(z=>z.b),COLORS.exports)])}};
-  chartSpecs.dieselStocks={render:r=>{const x=filtered(s.distillate_stocks.data,r);buildLine("dieselStocks",x.map(z=>z.date),[dataset("Distillate Stocks",x.map(z=>z.value),COLORS.diesel)])}};
-  chartSpecs.demandExports={render:r=>{
-    const g=paired(s.gasoline_product_supplied,s.gasoline_exports,r), d=paired(s.distillate_product_supplied,s.distillate_exports,r);
-    const dates=[...new Set([...g.map(x=>x.date),...d.map(x=>x.date)])].sort(), gm=new Map(g.map(x=>[x.date,x])),dm=new Map(d.map(x=>[x.date,x]));
-    buildLine("demandExports",dates,[
-      dataset("Gasoline Product Supplied",dates.map(x=>gm.get(x)?.a??null),COLORS.gas),
-      dataset("Gasoline Exports",dates.map(x=>gm.get(x)?.b??null),"#ff9c67"),
-      dataset("Distillate Product Supplied",dates.map(x=>dm.get(x)?.a??null),COLORS.diesel),
-      dataset("Distillate Exports",dates.map(x=>dm.get(x)?.b??null),COLORS.exports)
+    const prod = latest(production).value, imp = latest(imports).value, exp = latest(exports).value;
+    const share = prod > 0 ? (exp / prod * 100).toFixed(1) + "%" : "—";
+    document.getElementById("analysisCards").insertAdjacentHTML("beforeend", `
+      <div class="analysis-card"><div class="label">${name} Net Exports</div><div class="big">${fmt(exp - imp)} mb/d</div><p>Exports minus imports.</p></div>
+      <div class="analysis-card"><div class="label">${name} Export Share</div><div class="big">${share}</div><p>Exports as a share of reported production.</p></div>`);
+  }
+
+  chartSpecs.demandExports = {render(range) {
+    const lines = products.flatMap(({key, name, color, exportColor}) => [
+      {name:name + " Product Supplied", color, rows:filtered(s[key + "_product_supplied"].data, range)},
+      {name:name + " Exports", color:exportColor, rows:filtered(s[key + "_exports"].data, range)}
     ]);
+    const dates = [...new Set(lines.flatMap(line => line.rows.map(row => row.date)))].sort();
+    buildLine("demandExports", dates, lines.map(line => {
+      const values = new Map(line.rows.map(row => [row.date, row.value]));
+      return dataset(line.name, dates.map(date => values.get(date) ?? null), line.color);
+    }));
   }};
   addRangeButtons();
-  Object.keys(chartSpecs).forEach(id=>renderSpec(id,id.includes("Stocks")?"5Y":"5Y"));
+  Object.keys(chartSpecs).forEach(id=>renderSpec(id,"5Y"));
  }catch(err){
+   document.getElementById("status").hidden=false;
    document.getElementById("status").textContent=`Unable to load refined-products data: ${err.message}`;
  }
 }
