@@ -1,9 +1,9 @@
 {
   "WTI_USD": {
-    "price": 78.56,
-    "change": 2.22,
-    "change_percent": 2.908,
-    "timestamp": "2026-12-16T17:46:09.000Z",
+    "price": 78.8,
+    "change": 0.24,
+    "change_percent": 0.3055,
+    "timestamp": "2026-12-16T23:50:30.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -20,10 +20,10 @@
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 86.43,
-    "change": 2.83,
-    "change_percent": 3.3852,
-    "timestamp": "2026-12-16T17:46:00.000Z",
+    "price": 86.52,
+    "change": 0.09,
+    "change_percent": 0.1041,
+    "timestamp": "2026-12-16T23:20:22.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -40,19 +40,19 @@
     }
   },
   "GASOLINE_USD": {
-    "price": 2.41,
-    "change": 0.08,
-    "change_percent": 3.4335,
-    "timestamp": "2026-12-16T00:13:48.000Z",
+    "price": 2.32,
+    "change": -0.09,
+    "change_percent": -3.7344,
+    "timestamp": "2026-12-15T12:00:00.000Z",
     "currency": "USD",
     "type": "spot_price",
-    "source": "market_reporting",
+    "source": "eia_api",
     "stale": false,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
-      "source": "market_reporting",
-      "source_description": "Aggregated from published market sources",
+      "source": "eia_api",
+      "source_description": "U.S. Energy Information Administration (EIA)",
       "discover": {
         "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
         "description": "See GASOLINE_USD's price history"
