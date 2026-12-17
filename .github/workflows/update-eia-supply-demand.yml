@@ -5,6 +5,8 @@ on:
 
   schedule:
     - cron: "35 15 * * 3"
+    # Catch lagged API tables and holiday releases.
+    - cron: "35 22 * * 3-5"
 
 permissions:
   contents: write
@@ -216,6 +218,60 @@ jobs:
           }
 
 
+          # National and regional weekly kerosene-type jet fuel series
+          SERIES.update({
+              "jet_production": {
+                  "series_id": "PET.WKJRPUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Refiner and Blender Net Production",
+                  "unit": "million barrels per day"
+              },
+              "jet_product_supplied": {
+                  "series_id": "PET.WKJUPUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Product Supplied",
+                  "unit": "million barrels per day"
+              },
+              "jet_imports": {
+                  "series_id": "PET.WKJIMUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Imports",
+                  "unit": "million barrels per day"
+              },
+              "jet_exports": {
+                  "series_id": "PET.WKJEXUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Exports",
+                  "unit": "million barrels per day"
+              },
+              "jet_stocks": {
+                  "series_id": "PET.WKJSTUS1.W",
+                  "name": "Kerosene-Type Jet Fuel Ending Stocks",
+                  "unit": "million barrels"
+              },
+              "padd1_jet_stocks": {
+                  "series_id": "PET.WKJSTP11.W",
+                  "name": "PADD 1 East Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd2_jet_stocks": {
+                  "series_id": "PET.WKJSTP21.W",
+                  "name": "PADD 2 Midwest Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd3_jet_stocks": {
+                  "series_id": "PET.WKJSTP31.W",
+                  "name": "PADD 3 Gulf Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd4_jet_stocks": {
+                  "series_id": "PET.WKJSTP41.W",
+                  "name": "PADD 4 Rocky Mountain Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd5_jet_stocks": {
+                  "series_id": "PET.WKJSTP51.W",
+                  "name": "PADD 5 West Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              }
+          })
+
           # -------------------------------------------------------
           # FETCH ONE SERIES
           # -------------------------------------------------------
@@ -312,6 +368,11 @@ jobs:
           # DOWNLOAD ALL SERIES
           # -------------------------------------------------------
 
+          output_path = "data/eia-oil-supply-demand.json"
+          previous_series = {}
+          if os.path.exists(output_path):
+              with open(output_path, encoding="utf-8") as previous_file:
+                  previous_series = json.load(previous_file).get("series", {})
           output_series = {}
 
 
@@ -325,6 +386,17 @@ jobs:
                   payload,
                   config["unit"]
               )
+
+              if not cleaned:
+                  raise ValueError(f"No weekly observations for {key}")
+
+              previous = previous_series.get(key, {})
+              older_rows = previous.get("data", [])
+              if (previous.get("series_id") == config["series_id"] and older_rows
+                      and cleaned[-1]["date"] < older_rows[-1]["date"]):
+                  print(f"Keeping the newer published week for {key}")
+                  output_series[key] = previous
+                  continue
 
               output_series[key] = {
 
@@ -407,12 +479,8 @@ jobs:
               exist_ok=True
           )
 
-          path = (
-              "data/eia-oil-supply-demand.json"
-          )
-
           with open(
-              path,
+              output_path,
               "w",
               encoding="utf-8"
           ) as f:
