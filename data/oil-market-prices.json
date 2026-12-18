@@ -1,29 +1,9 @@
 {
   "WTI_USD": {
-    "price": 81.16,
-    "change": -0.23,
-    "change_percent": -0.2826,
-    "timestamp": "2026-12-17T21:45:49.000Z",
-    "currency": "USD",
-    "type": "spot_price",
-    "source": "market_reporting",
-    "stale": true,
-    "synthetic": false,
-    "data_status": "current",
-    "metadata": {
-      "source": "market_reporting",
-      "source_description": "Aggregated from published market sources",
-      "discover": {
-        "endpoint": "/v1/prices/historical?by_code=WTI_USD",
-        "description": "See WTI_USD's price history"
-      }
-    }
-  },
-  "BRENT_CRUDE_USD": {
-    "price": 89.41,
-    "change": 0.12,
-    "change_percent": 0.1344,
-    "timestamp": "2026-12-17T22:28:00.000Z",
+    "price": 81.44,
+    "change": 0.28,
+    "change_percent": 0.345,
+    "timestamp": "2026-12-18T02:05:20.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -34,16 +14,36 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=BRENT_CRUDE_USD",
-        "description": "See BRENT_CRUDE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
+      }
+    }
+  },
+  "BRENT_CRUDE_USD": {
+    "price": 89.56,
+    "change": 0.15,
+    "change_percent": 0.1678,
+    "timestamp": "2026-12-18T02:05:00.000Z",
+    "currency": "USD",
+    "type": "spot_price",
+    "source": "market_reporting",
+    "stale": false,
+    "synthetic": false,
+    "data_status": "current",
+    "metadata": {
+      "source": "market_reporting",
+      "source_description": "Aggregated from published market sources",
+      "discover": {
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   },
   "GASOLINE_USD": {
     "price": 2.46,
-    "change": 0.01,
-    "change_percent": 0.4082,
-    "timestamp": "2026-12-17T00:04:20.000Z",
+    "change": 0.0,
+    "change_percent": 0.0,
+    "timestamp": "2026-12-18T00:18:34.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -54,8 +54,8 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
-        "description": "See GASOLINE_USD's price history"
+        "endpoint": "/v1/commodities",
+        "description": "Browse every commodity code we track"
       }
     }
   }
