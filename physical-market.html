@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical Oil Market Database | Agitlytics</title>
+<style>
+*{box-sizing:border-box;border-radius:0}
+:root{color-scheme:dark;--line:#2b343e;--rose:#e37782;--gold:#e7be6b;--dim:#adb9c6;--panel:#10161f;--bg:#0b1016}
+body{background:var(--bg);color:#f5f5f3;font:14px/1.5 Arial,sans-serif;margin:0}
+main,nav{width:min(1180px,96%);margin:auto}nav,.flex,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:21px 0}a{color:inherit;text-decoration:none}nav a:first-child{font:bold 19px Georgia;letter-spacing:2px}nav a:first-child:before{content:'';border-left:5px solid #d45a68;margin-right:10px}
+header,.stats,.grid{display:grid;background:var(--line);gap:1px;border:1px solid var(--line)}header{grid-template-columns:220px 1fr}header>div{background:linear-gradient(110deg,#0d1219,#151d28);padding:26px}
+header>div:first-child{background:linear-gradient(#351f28,#211920);display:grid;align-content:center;gap:10px}
+h1,h2{font: bold clamp(28px,3.6vw,47px)/1.1 Georgia;margin:0 0 10px}h2{font-size:23px;margin:5px 0 12px}
+p,small,nav a:last-child,.foot{color:var(--dim);margin:0}small,.foot{font-size:12px}
+label,.tag,.stats span,th{font:bold 11px/1.5 Arial;letter-spacing:1.4px;text-transform:uppercase;color:var(--rose)}
+.stats{grid-template-columns:repeat(5,1fr);border-top:0}.stats div{background:#0d131b;padding:16px 22px}.stats span,th{color:var(--dim)}.stats b{display:block;font-size:27px;font-variant-numeric:tabular-nums}.stats div:nth-child(2) b,.gold,summary{color:var(--gold)}
+.grid{grid-template-columns:1.8fr 1fr;margin:20px 0}.grid>div,section{background:var(--panel);padding:22px;min-width:0}
+select,button,input,.file{font:14px Arial;letter-spacing:0;background:#0b1119;color:white;border:1px solid #414b58;padding:10px;max-width:100%;min-width:0;text-transform:none}
+button,select,.file,summary,th button{cursor:pointer}button:hover,.file:hover,select:hover,a:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold)}#month{font:bold 18px Georgia}#series{font-size:12px}
+#chart svg{display:block;width:100%}#chart circle:hover,#chart circle:focus{stroke:white;stroke-width:3}#point{min-height:24px;color:var(--gold);font-size:13px}
+#bars button{display:block;width:100%;background:none;text-align:left;border:0;padding:6px 0;font-weight:bold}#bars i{display:block;height:5px;background:#293443;margin-top:6px}#bars em{display:block;height:100%;background:#d45a68}#bars b{float:right;color:var(--dim)}
+section{border:1px solid var(--line)}#tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#tabs button{border:0;border-bottom:2px solid transparent;color:var(--dim)}#tabs [aria-pressed=true]{border-color:var(--rose);background:#2d2029;color:white}
+.filters select,.filters>*{flex:1 1 115px;width:0}.filters input{flex:2 1 180px}.filters button{flex:0 0 auto;width:auto}
+.scroll{overflow:auto;margin:12px 0;max-height:690px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#1c2530;position:sticky;top:0;white-space:nowrap;letter-spacing:.6px}th button{font:inherit;text-transform:inherit;letter-spacing:inherit;background:none;border:0;padding:0;color:inherit}
+td{min-width:84px;max-width:320px}td:first-child{white-space:nowrap}tbody tr:hover{background:#1a222e}.detail td{white-space:normal;background:#0b1016}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:6px}dt{color:var(--dim);font-size:12px}dd{margin:0;overflow-wrap:anywhere}td button{border:0;color:var(--rose);background:none;padding:0;font-size:13px}
+.foot{margin:18px 0 35px}#status{padding:8px 0;overflow-wrap:anywhere}details{margin-top:15px}details p{margin-top:8px}
+@media(max-width:820px){.grid,header{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div:first-child{grid-column:span 2}.stats div,section,.grid>div,header>div{padding:14px}header>div:first-child{grid-template-columns:auto 1fr;align-items:center}.stats b{font-size:22px}#month{width:100%}.filters select,.filters>*{flex-basis:135px}.grid{gap:12px;background:none}nav a:first-child{font-size:15px}}
+</style>
+<nav><a href="https://agitlytics.com/">AGITLYTICS</a><a href="https://agitlytics.com/oil-reports.html">Oil reports ↗</a></nav>
+<main><header><div><label for="month">Jump to month</label><select id="month"></select></div><div><h1>Physical Oil Market Database</h1><p>Explore crude bids, offers and reported trades alongside North Sea and Dubai assessments.</p></div></header>
+<div class="flex"><p id="status" role="status">Reading workbook…</p><label class="file">Open local Excel file<input id="file" hidden type="file" accept=".xlsx"></label></div>
+<div id="dashboard" hidden>
+<div class="stats" id="stats"></div>
+<div class="grid"><div><div class="flex"><span class="tag">Benchmark history · USD/bbl</span><select id="series" aria-label="Chart series"><option>Differentials</option><option>Outright prices</option></select></div>
+<h2>North Sea &amp; Dubai</h2><p id="legend"></p><div id="chart"></div><div id="point"></div><small>Points show available assessments. Hollow points indicate implied values.</small></div>
+<div><span class="tag">Physical observations</span><h2>Most active firms</h2><div id="bars"></div><small>Appearances as buyer, bidder, seller or offeror, including revisions. Select a firm to see its records.</small></div></div>
+<section id="ledger"><span class="tag">Market archive</span><h2>Observation log</h2><div id="tabs"></div>
+<div class="filters"><input id="search" type="search" placeholder="Search all fields…" aria-label="Search records"><div id="filters" style="display:contents"></div><button id="reset">Reset</button></div>
+<div class="flex"><p id="count" aria-live="polite"></p><button id="download">Export CSV ↓</button></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="flex"><small>Choose a date in a row for sources and full details.</small><div><button id="prev">‹ Previous</button> <span id="page"></span> <button id="next">Next ›</button></div></div>
+<details><summary>How to read the data</summary><p>The month controls the full dashboard. Search and filters apply to the log. Dates refer to reports. A quote and its revisions each count as an observation. Withdrawals and official selling prices are separate from bids and offers. Trade counts include “Trade” and “Reported trade” rows and may include multiple cargoes per row. Historical quotes do not indicate live orders.</p><p>North Sea cargo differentials are relative to the indicated benchmark. Dubai partial quotes are outright prices. Missing values appear as dashes. Select a row date to review quote groups, sources and limitations.</p></details>
+</section></div><div class="foot">AGITLYTICS &nbsp; / &nbsp; PHYSICAL MARKET INTELLIGENCE <button id="reload">Reload workbook</button></div></main>
+<script>
+'use strict'
+const names=['Physical Observations','Benchmark Assessments','Brent CFD Marks','Bunker Indications','Qualitative Notes']
+// Excel Open XML reader for the Agitlytics workbook. Only the five named data sheets are loaded.
+async function unpack(buffer){
+ const view=new DataView(buffer),u=i=>view.getUint16(i,true),v=i=>view.getUint32(i,true),decoder=new TextDecoder(),files=new Map()
+ let e=view.byteLength-22
+ while(e>=0&&v(e)!==0x06054b50)e--
+ if(e<0)throw Error('Select an unencrypted .xlsx workbook.')
+ let total=0
+ for(let i=0,p=v(e+16);i<u(e+10);i++){
+  if(v(p)!==0x02014b50)throw Error('Invalid workbook directory.')
+  const name=decoder.decode(new Uint8Array(buffer,p+46,u(p+28))),off=v(p+42),method=u(p+10),size=v(p+20),len=v(p+24)
+  files.set(name,async()=>{
+   if((total+=len)>96000000)throw Error('Workbook data exceeds 96 MB.')
+   let bytes=new Uint8Array(buffer,off+30+u(off+26)+u(off+28),size)
+   if(method===8)bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())
+   if(bytes.length!==len||![0,8].includes(method))throw Error('Unsupported Excel compression.')
+   return decoder.decode(bytes).replace(/<(\/?)[\w-]+:/g,'<$1')
+  })
+  p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ return async name=>files.has(name)?files.get(name)():''
+}
+const decode=s=>s.replace(/&(amp|lt|gt|quot|apos|#x[\da-f]+|#\d+);/gi,(_,k)=>k[0]==='#'?String.fromCodePoint(Number(k.slice(1).replace('x','0x'))):({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"})[k])
+const attr=(s,k)=>decode(s.match(new RegExp('\\s'+k+'="([^"]*)"'))?.[1]||'')
+const strings=s=>Array.from(s.matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g),m=>decode(m[1])).join('')
+function dateOf(x,offset=25569){
+ let s=String(x??'').trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+ if(m)s=m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')
+ if(/^\d+(\.\d+)?$/.test(s)&&+s<2958466)return new Date((Math.floor(+s)-offset)*86400000).toISOString().slice(0,10)
+ return /^\d{4}-\d\d-\d\d/.test(s)&&Number.isFinite(Date.parse(s.slice(0,10)))?s.slice(0,10):''
+}
+async function readBook(buffer){
+ const read=await unpack(buffer),book=await read('xl/workbook.xml'),rel=await read('xl/_rels/workbook.xml.rels')
+ const paths=new Map(Array.from(rel.matchAll(/<Relationship\s[^>]*>/g),([t])=>[attr(t,'Id'),new URL(attr(t,'Target'),'https://local/xl/').pathname.slice(1)]))
+ const shared=Array.from((await read('xl/sharedStrings.xml')).matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g),m=>strings(m[1]))
+ const sheets={},offset=/date1904="(1|true)"/.test(book)?24107:25569
+ for(const [tag] of book.matchAll(/<sheet\s[^>]*>/g)){
+  const name=attr(tag,'name'),id=names.indexOf(name)
+  if(id<0)continue
+  const xml=await read(paths.get(attr(tag,'[\\w-]+:id'))),rows=[]
+  for(const [line] of xml.matchAll(/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g)){
+   const row=[]
+   for(const [,meta,body=''] of line.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
+    const letters=attr(meta,'r').match(/^[A-Z]+/)?.[0]
+    if(!letters)continue
+    const col=[...letters].reduce((a,c)=>26*a+c.charCodeAt(0)-64,0)-1
+    const type=attr(meta,'t'),v=decode(body.match(/<v>([^<]*)<\/v>/)?.[1]||'')
+    row[col]=type==='s'?shared[+v]:type==='inlineStr'?strings(body):v
+   }
+   if(row.some(Boolean))rows.push(row)
+  }
+  const head=rows.shift()||[],di=head.indexOf('Report date')
+  if(di<0||id===0&&head[7]!=='Activity'||id===1&&head[2]!=='Assessment')throw Error('Check the original column order on '+name+'.')
+  let bad=0
+  for(const row of rows){
+   for(let i=0;i<head.length;i++){
+    row[i]=String(row[i]??'').trim()
+    if(['Report date','Window start','Window end','Pricing start','Pricing end'].includes(head[i]))row[i]=dateOf(row[i],offset)
+   }
+   if(!row[di])bad++
+  }
+  sheets[id]={head,rows:rows.filter(r=>r[di]),di,bad}
+ }
+ if(!sheets[0]||!sheets[1])throw Error('Physical Observations and Benchmark Assessments are required.')
+ return sheets
+}
+
+const snapshot=''
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const uniq=a=>[...new Set(a.filter(Boolean))].sort(),opt=(v,t=v)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>'
+let data,tab=0,sort,dir,page,filtered,filters,revision=0
+const columns=[[2,6,7,8,9,10,11,12,13,14,15],[0,1,2,3,4,5,6],[0,1,3,4,5,8,9,10],[0,1,2,3,4,5,8],[0,1,2,3,4]]
+const groups=[[['markets',5],['grades',6],['activities',7],['firms',8,9],['benchmarks',13]],[['markets',1],['assessments',2]],[['references',5]],[['ports',1],['products',2]],[['markets',1]]]
+function records(t){let s=data[t];return s?s.rows.filter(r=>r[s.di].startsWith($('month').value)):[]}
+function overview(){
+ const rows=records(0),firms=new Map()
+ for(const r of rows)for(const firm of new Set(r.slice(8,10).filter(Boolean)))firms.set(firm,(firms.get(firm)||0)+1)
+ const n=re=>rows.filter(r=>re.test(r[7])).length
+ $('stats').innerHTML=[['Observations',rows.length],['Trade records',n(/^(reported )?trade$/i)],['Bids',n(/^(best )?bid(?! withdrawn)/i)],['Offers',n(/^(best )?offer(?! withdrawn)/i)],['Assessments',records(1).length]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ const top=[...firms].sort((a,b)=>b[1]-a[1]).slice(0,5)
+ $('bars').innerHTML=top.map(([f,v],i)=>'<button data-i="'+i+'"><b>'+v+'</b>'+esc(f)+'<i><em style="width:'+100*v/top[0][1]+'%"></em></i></button>').join('')||'<p>No firms reported.</p>'
+ $('bars').onclick=e=>{let b=e.target.closest('button');if(b){selectTab(0);$('firms').value=top[b.dataset.i][0];render();$('ledger').scrollIntoView()}}
+ plot();selectTab(tab)
+}
+function plot(){
+ const diff=$('series').selectedIndex===0,series=diff?['Physical differential','Physical premium']:['Dated Brent','Dubai partials'],colors=['#e7be6b','#e37782']
+ const sets=series.map((k,i)=>records(1).filter(r=>r[1]===['North Sea','Dubai'][i]&&r[2]===k&&r[4]&&isFinite(+r[4])).sort((a,b)=>a[0].localeCompare(b[0])))
+ const all=sets.flat(),dates=uniq(all.map(r=>r[0])),vals=all.map(r=>+r[4])
+ $('legend').innerHTML=series.map((v,i)=>'<span style="color:'+colors[i]+'">● '+(diff?['North Sea differential','Dubai premium'][i]:v)+'</span>').join(' &nbsp; ')
+ $('point').textContent=''
+ if(!all.length){$('chart').innerHTML='<p>No assessments for this period.</p>';return}
+ let lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad
+ const width=Math.max(300,$('chart').clientWidth),first=Date.parse(dates[0]),span=Date.parse(dates.at(-1))-first,x=d=>span?48+(width-78)*(Date.parse(d)-first)/span:width/2,y=v=>18+165*(hi-v)/(hi-lo)
+ let svg='<svg viewBox="0 0 '+width+' 223" aria-label="Assessment history" style="font:11px Arial;fill:#adb9c6">'
+ for(let i=0;i<5;i++){let v=hi-i*(hi-lo)/4;svg+='<path stroke="#2b3744" d="M45 '+y(v)+'H'+(width-20)+'"/><text x="39" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(2)+'</text>'}
+ let last=-100
+ for(let d of dates)if(x(d)-last>62){last=x(d);svg+='<text x="'+last+'" y="208" text-anchor="middle">'+d.slice(5)+'</text>'}
+ const messages=[]
+ sets.forEach((set,i)=>{
+  if(!set.length)return
+  svg+='<polyline fill="none" stroke-width="2.4" stroke="'+colors[i]+'" points="'+set.map(r=>x(r[0])+','+y(r[4])).join(' ')+'"/>'
+  for(const r of set){
+   const implied=/implied/i.test(r[10]),msg=r[0]+' · '+r[1]+' · $'+(+r[4]).toFixed(3)+'/bbl'+(implied?' (implied)':'')
+   svg+='<circle tabindex="0" data-index="'+messages.length+'" cx="'+x(r[0])+'" cy="'+y(r[4])+'" r="4" stroke="'+colors[i]+'" stroke-width="2" fill="'+(implied?'#10161f':colors[i])+'"><title>'+msg+'</title></circle>';messages.push(msg)
+  }
+ })
+ $('chart').innerHTML=svg+'</svg>'
+ $('point').textContent=dates.at(-1)+' · '+sets.filter(s=>s.at(-1)?.[0]===dates.at(-1)).map(s=>s.at(-1)[1]+' $'+(+s.at(-1)[4]).toFixed(3)).join('  /  ')
+ $('chart').onfocusin=$('chart').onpointerover=$('chart').onclick=e=>{if(e.target.dataset.index!==undefined)$('point').textContent=messages[e.target.dataset.index]}
+}
+function selectTab(t){
+ tab=t;sort=data[t].di;dir=-1;page=0;$('search').value=''
+ $('tabs').innerHTML=Object.keys(data).map(k=>'<button data-tab="'+k+'" aria-pressed="'+(+k===t)+'">'+names[k]+' ('+records(k).length+')</button>').join('')
+ filters=[['dates',sort],...groups[t]]
+ $('filters').innerHTML=filters.map(([key,...cols])=>'<select id="'+key+'" aria-label="Filter '+key+'">'+opt('','All '+key)+uniq(records(t).flatMap(r=>cols.map(i=>r[i]))).map(v=>opt(v)).join('')+'</select>').join('')
+ render()
+}
+function render(){
+ const s=data[tab],cols=columns[tab],q=$('search').value.toLowerCase().trim()
+ filtered=records(tab).filter(r=>filters.every(([k,...ix])=>!$(k).value||ix.some(i=>r[i]===$(k).value))&&r.join(' ').toLowerCase().includes(q))
+ filtered.sort((a,b)=>{let x=a[sort],y=b[sort];return !x||!y?Number(!x)-Number(!y):dir*(isFinite(+x)&&isFinite(+y)?+x-+y:x.localeCompare(y))})
+ const total=Math.ceil(filtered.length/25);page=Math.max(0,Math.min(total-1,page))
+ $('count').textContent=filtered.length+' matching records'
+ $('page').textContent=(total?page+1:0)+' / '+total
+ $('prev').disabled=!page;$('next').disabled=page+1>=total;$('download').disabled=!total
+ $('head').innerHTML='<tr>'+cols.map(i=>'<th><button data-col="'+i+'">'+esc(s.head[i].replace('Report date','Date').replace('Grade / instrument','Grade').replace('Delivery basis','Basis').replace('Pricing benchmark','Benchmark').replace('Differential USD/bbl','Δ $/bbl').replace('Outright USD/bbl','Flat $/bbl'))+(sort===i?dir>0?' ↑':' ↓':'')+'</button></th>').join('')+'</tr>'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map((r,j)=>'<tr>'+cols.map(i=>{
+  let v=esc(r[i])||'—'
+  if(i===s.di)v='<button aria-expanded="false" data-row="'+(page*25+j)+'">'+v+' ＋</button>'
+  else if(tab===0&&i===7&&/trade/i.test(v))v='<strong class="gold">'+v+'</strong>'
+  else if(r[i]&&/USD/.test(s.head[i])&&isFinite(+r[i]))v=(/differential|change/i.test(s.head[i])&&+r[i]>0?'+':'')+Number(r[i]).toFixed(tab===0?2:4)
+  return '<td>'+v+'</td>'
+ }).join('')+'</tr>').join('')||'<tr><td colspan="'+cols.length+'">No matching records. Change month or reset filters.</td></tr>'
+ $('rows').parentNode.parentNode.scrollTop=0
+}
+$('rows').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ let tr=b.closest('tr'),r=filtered[b.dataset.row],open=b.getAttribute('aria-expanded')==='true'
+ b.setAttribute('aria-expanded',String(!open));b.textContent=r[data[tab].di]+(open?' ＋':' −')
+ if(open)tr.nextElementSibling.remove()
+ else tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="'+columns[tab].length+'"><dl>'+data[tab].head.map((k,i)=>r[i]?'<div><dt>'+esc(k)+'</dt><dd>'+esc(r[i])+'</dd></div>':'').join('')+'</dl></td></tr>')
+}
+$('head').onclick=e=>{let b=e.target.closest('button');if(b){let i=+b.dataset.col;dir=i===sort?-dir:1;sort=i;page=0;render()}}
+$('tabs').onclick=e=>{if(e.target.dataset.tab)selectTab(+e.target.dataset.tab)}
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
+$('filters').onchange=$('search').oninput=()=>{page=0;render()}
+$('reset').onclick=()=>selectTab(tab)
+$('month').onchange=overview;$('series').onchange=plot
+window.onresize=()=>{if(data)plot()}
+$('download').onclick=()=>{
+ const quote=v=>'"'+(/^[\s]*[=+@-]/.test(v)&&!isFinite(+v)?"'":'')+v.replaceAll('"','""')+'"'
+ let a=document.createElement('a');a.download=names[tab]+'-'+($('month').value||'all')+'.csv'
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+[data[tab].head,...filtered].map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+async function load(file){
+ const id=++revision
+ $('status').textContent='Reading workbook…';$('dashboard').hidden=true
+ try{
+  let buf,label
+  if(file){buf=await file.arrayBuffer();label='Local preview · '+file.name}
+  else if(snapshot){buf=Uint8Array.from(atob(snapshot),c=>c.charCodeAt(0)).buffer;label='Offline preview · Dec 18 snapshot'}
+  else{let res=await fetch('./data/physical-market.xlsx',{cache:'no-store'});if(!res.ok)throw Error('Workbook request failed ('+res.status+').');buf=await res.arrayBuffer();label='Repository workbook'}
+  const book=await readBook(buf);if(id!==revision)return
+  const dates=uniq(Object.values(book).flatMap(s=>s.rows.map(r=>r[s.di]))),months=uniq(dates.map(d=>d.slice(0,7))).reverse()
+  if(!months.length)throw Error('No dated observations.')
+  data=book;tab=0
+  $('month').innerHTML=months.map(m=>opt(m,new Date(m+'-01T12:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}))).join('')+opt('','All months')
+  let skipped=Object.values(book).reduce((n,s)=>n+s.bad,0)
+  $('status').textContent=label+' · Latest report date '+dates.at(-1)+(skipped?' · '+skipped+' rows omitted for invalid dates':'')
+  $('dashboard').hidden=false;overview()
+ }catch(e){if(id===revision){data=null;$('month').innerHTML='';$('status').textContent=e.message+' Open a local .xlsx or check data/physical-market.xlsx.'}}
+}
+$('file').onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=''}
+$('reload').onclick=()=>load()
+load()
+</script></html>
