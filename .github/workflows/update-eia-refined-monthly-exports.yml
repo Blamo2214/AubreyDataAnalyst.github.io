@@ -25,10 +25,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Download monthly PADD exports from EIA
+      - name: Download monthly PADD exports from EIA (API or public tables)
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
-        run: python scripts/update_eia_refined_monthly_exports.py
+        run: python -u scripts/update_eia_refined_monthly_exports.py
       - name: Commit updated monthly exports JSON
         run: |
           git config user.name 'github-actions[bot]'
