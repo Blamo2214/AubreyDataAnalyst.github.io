@@ -268,8 +268,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 ========================================================== -->
 <section class="section expansion-section" id="regionalEiaSection">
   <div class="section-header">
-    <div><span class="section-label">Regional Petroleum Fundamentals · Weekly</span><h2>PADD Refining &amp; Product Flows</h2></div>
-    <div class="section-note">Five PADDs: refinery utilization, crude inputs, refinery/blender net production and imported petroleum products.</div>
+    <div><span class="section-label">Regional Petroleum Fundamentals · Weekly / Monthly</span><h2>PADD Refining &amp; Product Flows</h2></div>
+    <div class="section-note">Five PADDs: refinery utilization, crude inputs, refinery/blender net production, imports, and exports. Note: exports are monthly by PADD in EIA, while the other regional series here are weekly.</div>
   </div>
   <div id="regionalEiaStatus" class="status" role="status">Loading weekly regional refinery series…</div>
   <div id="regionalEiaContents" hidden>
@@ -285,13 +285,17 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
           <option value="gasoline_imports">Gasoline Imports</option>
           <option value="distillate_imports">Distillate Imports</option>
           <option value="jet_imports">Jet Fuel Imports</option>
+          <option value="gasoline_exports">Finished Gasoline Exports</option>
+          <option value="distillate_exports">Distillate Exports</option>
+          <option value="jet_exports">Jet Fuel Exports</option>
         </select>
         <div class="expansion-range" id="regionalEiaRange" aria-label="Regional weekly historical range"></div>
       </div>
+      <div id="regionalEiaMetricStatus" class="expansion-warning" role="status" hidden></div>
       <div id="regionalEiaKpis" class="expansion-kpis"></div>
       <div id="regionalEiaToggles" class="expansion-options"></div>
       <div class="expansion-chart"><canvas id="regionalEiaChart" aria-label="Regional weekly time series"></canvas></div>
-      <p class="expansion-note">Regional imports are foreign arrivals by PADD (not inter-PADD transfers). Production means refiner and blender <em>net</em> production. Utilization is gross refinery inputs divided by operable capacity. Regional <strong>exports are not reported weekly by PADD</strong> in EIA's comparable series; see the existing national weekly export charts above. Monthly regional exports are intentionally excluded.</p>
+      <p class="expansion-note">Regional imports are foreign arrivals by PADD (not inter-PADD transfers). Production means refiner and blender <em>net</em> production. Utilization is gross refinery inputs divided by operable capacity. <strong>Exports by PADD are monthly in EIA, not weekly</strong>, so the export views below switch to the monthly regional file and display month-over-month changes instead of week-over-week changes.</p>
       <p class="expansion-note" id="regionalEiaLimitations"></p>
     </div>
   </div>
@@ -636,7 +640,7 @@ async function init(){
 // =============== DAILY SPOT AND WEEKLY PADD EXPANSION ===============
 const EXTRA = {
  spot: {source:null, product:'Gasoline', range:'3M', visible: {}, chart:null, spreadChart:null},
- regional: {source:null, metric:'utilization', range:'1Y', visible: {1:true,2:true,3:true,4:true,5:true}, chart:null}
+ regional: {source:{weekly:null,monthly:null}, metric:'utilization', range:'1Y', visible: {1:true,2:true,3:true,4:true,5:true}, chart:null}
 };
 const EXTRA_COLORS = {gas_gc:'#e7b45c',gas_ny:'#72a7ff',gas_la:'#d94b5b',diesel_gc:'#75d0c5',diesel_ny:'#e7b45c',diesel_la:'#bf85de',jet_gc:'#75d0c5'};
 const PADD_EXTRA_COLORS = ['#d94b5b','#e7b45c','#5fd38d','#72a7ff','#bc92dc'];
@@ -644,8 +648,14 @@ const PADD_EXTRA_NAMES = ['East Coast','Midwest','Gulf Coast','Rocky Mountain','
 const REGIONAL_EXTRA_TITLES = {
  utilization:'Refinery Utilization',crude_inputs:'Refinery Crude Inputs',gasoline_production:'Gasoline Net Production',
  distillate_production:'Distillate Net Production',jet_production:'Jet Fuel Net Production',
- gasoline_imports:'Gasoline Imports',distillate_imports:'Distillate Imports',jet_imports:'Jet Fuel Imports'
+ gasoline_imports:'Gasoline Imports',distillate_imports:'Distillate Imports',jet_imports:'Jet Fuel Imports',
+ gasoline_exports:'Finished Gasoline Exports',distillate_exports:'Distillate Exports',jet_exports:'Jet Fuel Exports'
 };
+const REGIONAL_MONTHLY_METRICS = new Set(['gasoline_exports','distillate_exports','jet_exports']);
+function eiaMonthLabel(dateString){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dateString||''))return dateString||'—';
+ return new Date(dateString+'T00:00:00Z').toLocaleString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+}
 function extraCutoff(lastDate,range){
  if(range==='MAX')return null;
  let d=new Date(lastDate+'T00:00:00Z'); if(Number.isNaN(d.getTime()))return null;
@@ -708,36 +718,58 @@ async function initSpotExtra(){
  }catch(e){status.textContent='Daily spot module pending: '+e.message+'. Run the new EIA spot-price workflow once.';}
 }
 function renderRegionalExtra(){
- const st=EXTRA.regional,s=st.source.series,metric=st.metric;
+ const st=EXTRA.regional,metric=st.metric,isMonthly=REGIONAL_MONTHLY_METRICS.has(metric);
+ const source=isMonthly?st.source.monthly:st.source.weekly;
+ const s=source?.series||{};
  document.getElementById('regionalEiaTitle').textContent=REGIONAL_EXTRA_TITLES[metric]+' by PADD';
  let entries=Array.from({length:5},(_,i)=>({n:i+1,series:s[`padd${i+1}_${metric}`]}));
  const end=entries.map(x=>x.series?.data?.at(-1)?.date).filter(Boolean).sort().at(-1);
  const cut=extraCutoff(end,st.range),isPct=metric==='utilization';
- document.getElementById('regionalEiaAsOf').textContent=`Latest reported: ${end||'—'} · ${isPct?'Percent utilization':'Million barrels per day'}`;
+ const frequencyLabel=isMonthly?'Latest reported month':'Latest reported week';
+ const unitLabel=isPct?'Percent utilization':'Million barrels per day';
+ document.getElementById('regionalEiaAsOf').textContent=`${frequencyLabel}: ${isMonthly?eiaMonthLabel(end):end||'—'} · ${unitLabel}`;
  document.getElementById('regionalEiaKpis').innerHTML=entries.map(({n,series})=>{
   const a=series?.data?.at(-1),b=series?.data?.at(-2),diff=a&&b?a.value-b.value:null;
-  return `<article class="expansion-kpi"><div class="tag">PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}</div><div class="number">${a?a.value.toFixed(isPct?1:3):'—'}${isPct?'%':''}</div><div class="detail">${a?.date||'Not available'} ${diff==null?'':' · '+(diff>=0?'+':'')+diff.toFixed(isPct?1:3)+(isPct?' pts':' M b/d')+' WoW'}</div></article>`;
+  const deltaLabel=isMonthly?'MoM':'WoW';
+  return `<article class="expansion-kpi"><div class="tag">PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}</div><div class="number">${a?a.value.toFixed(isPct?1:3):'—'}${isPct?'%':''}</div><div class="detail">${isMonthly?eiaMonthLabel(a?.date):a?.date||'Not available'} ${diff==null?'':' · '+(diff>=0?'+':'')+diff.toFixed(isPct?1:3)+(isPct?' pts':' M b/d')+' '+deltaLabel}</div></article>`;
  }).join('');
  document.getElementById('regionalEiaToggles').innerHTML=entries.map(({n})=>`<label><input type="checkbox" data-padd="${n}" ${st.visible[n]?'checked':''}>PADD ${n} · ${PADD_EXTRA_NAMES[n-1]}</label>`).join('');
  document.querySelectorAll('#regionalEiaToggles input').forEach(input=>input.onchange=()=>{st.visible[input.dataset.padd]=input.checked;renderRegionalExtra()});
  const selected=entries.filter(({n,series})=>st.visible[n]&&series?.data?.length);
  const dates=[...new Set(selected.flatMap(({series})=>series.data.filter(r=>!cut||r.date>=cut).map(r=>r.date)))].sort();
  const datasets=selected.map(({n,series})=>{const m=new Map(series.data.map(r=>[r.date,r.value]));return {...dataset(`PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}`,dates.map(d=>m.get(d)??null),PADD_EXTRA_COLORS[n-1]),spanGaps:false}});
- if(st.chart)st.chart.destroy();st.chart=extraChart('regionalEiaChart',dates,datasets,isPct?'Percent utilization':'Million barrels per day');
+ const metricStatus=document.getElementById('regionalEiaMetricStatus');
+ metricStatus.hidden=selected.length>0;
+ if(!selected.length){
+  metricStatus.textContent=isMonthly
+   ? 'No monthly PADD export observations available. Run GitHub Actions → Update EIA Refined Monthly PADD Exports, and check the monthly export dataset.'
+   : 'No weekly observations available for this metric. Check the weekly regional EIA feed.';
+ }
+ if(st.chart)st.chart.destroy();
+ st.chart=extraChart('regionalEiaChart',isMonthly?dates.map(eiaMonthLabel):dates,datasets,isPct?'Percent utilization':'Million barrels per day');
  extraActivateRange('regionalEiaRange',st.range);
+ const note = isMonthly
+  ? 'Exports are monthly PADD series from EIA; each PADD line uses the monthly regional exports file and month-over-month changes. Blanks reflect unreported values, not zero exports.'
+  : 'Weekly regional series use EIA weekly refinery and product data. Imports are foreign arrivals by PADD, not inter-PADD transfers.';
+ document.getElementById('regionalEiaLimitations').textContent = note + (source?.failed_series?.length?` ${source.failed_series.length} optional regional series failed in the last refresh; cached series may have been retained.`:'');
 }
 async function initRegionalExtra(){
  const status=document.getElementById('regionalEiaStatus');
  try{
-  const r=await fetch('../data/eia-refined-regional-weekly.json?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw Error('Weekly PADD data file not published yet (HTTP '+r.status+')');
-  const x=await r.json();if(!Object.values(x.series||{}).some(o=>o.data?.length))throw Error('No regional observations in file');
-  EXTRA.regional.source=x;status.hidden=true;document.getElementById('regionalEiaContents').hidden=false;
+  const [weeklyResp, monthlyResp] = await Promise.all([
+    fetch('../data/eia-refined-regional-weekly.json?t='+Date.now(),{cache:'no-store'}),
+    fetch('../data/eia-refined-regional-monthly.json?t='+Date.now(),{cache:'no-store'}).catch(()=>null)
+  ]);
+  if(!weeklyResp.ok)throw Error('Weekly PADD data file not published yet (HTTP '+weeklyResp.status+')');
+  const weekly=await weeklyResp.json();
+  let monthly={series:{},failed_series:[]};
+  if(monthlyResp && monthlyResp.ok){ monthly=await monthlyResp.json(); }
+  if(!Object.values(weekly.series||{}).some(o=>o.data?.length))throw Error('No weekly regional observations in file');
+  EXTRA.regional.source={weekly,monthly};status.hidden=true;document.getElementById('regionalEiaContents').hidden=false;
   document.getElementById('regionalEiaMetric').onchange=e=>{EXTRA.regional.metric=e.target.value;renderRegionalExtra()};
   extraRangeButtons('regionalEiaRange',['1Y','5Y','10Y','MAX'],value=>{EXTRA.regional.range=value;renderRegionalExtra()});
-  document.getElementById('regionalEiaLimitations').textContent=x.failed_series?.length?`${x.failed_series.length} optional regional series failed in the last refresh; cached series may have been retained. Check each PADD date and the workflow log.`:'';
   renderRegionalExtra();
- }catch(e){status.textContent='Weekly PADD module pending: '+e.message+'. Run the new regional EIA workflow once.';}
+ }catch(e){status.textContent='Weekly/monthly PADD module pending: '+e.message+'. Publish the regional weekly file and, for exports, add eia-refined-regional-monthly.json.';}
 }
 initSpotExtra();
 initRegionalExtra();
