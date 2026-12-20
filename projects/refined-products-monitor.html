@@ -118,6 +118,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
 .expansion-table th:first-child,.expansion-table td:first-child{text-align:left}.expansion-table th{font-size:.68rem;color:#9eacba;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:800px){.expansion-panel{padding:14px}.expansion-chart{height:300px}.expansion-toolbar select{width:100%}}
 
+#regionalSeason{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:10px 0;margin:0 0 12px;border-block:1px solid #263340;font:13px/1.4 Arial,sans-serif;color:#dce4ed}
+#regionalSeason strong{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#9ba8b7}
+#regionalSeason label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:28px}
+#regionalSeason input{accent-color:#d94b5b;margin:0;width:15px;height:15px}
+#regionalSeason label:has(:disabled){opacity:.55;cursor:default}
+#regionalSeason label::after{content:"";width:22px;border-top:2px dashed #f0cc82}
+#regionalSeason label:last-of-type::after{height:10px;border-block:1px solid #85b4ec99;background:rgba(114,167,255,.17)}
+#regionalHistory{flex-basis:100%;color:#aab9ca;font-size:12px}
 </style>
 </head>
 <body>
@@ -294,6 +302,12 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times 
       <div id="regionalEiaMetricStatus" class="expansion-warning" role="status" hidden></div>
       <div id="regionalEiaKpis" class="expansion-kpis"></div>
       <div id="regionalEiaToggles" class="expansion-options"></div>
+      <div id="regionalSeason" role="group" aria-label="Seasonality" hidden>
+        <strong>Seasonality</strong>
+        <label><input type="checkbox" id="regionalAvg">5Y average</label>
+        <label><input type="checkbox" id="regionalBand">5Y range (min–max)</label>
+        <span id="regionalHistory" role="status"></span>
+      </div>
       <div class="expansion-chart"><canvas id="regionalEiaChart" aria-label="Regional weekly time series"></canvas></div>
       <p class="expansion-note">Regional imports are foreign arrivals by PADD (not inter-PADD transfers). Production means refiner and blender <em>net</em> production. Utilization is gross refinery inputs divided by operable capacity. <strong>Exports by PADD are monthly in EIA, not weekly</strong>, so the export views below switch to the monthly regional file and display month-over-month changes instead of week-over-week changes.</p>
       <p class="expansion-note" id="regionalEiaLimitations"></p>
@@ -673,7 +687,7 @@ function extraActivateRange(id,range){
 function extraChart(canvas,labels,datasets,yTitle){
  return new Chart(document.getElementById(canvas),{type:'line',data:{labels,datasets},options:{
   responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-  plugins:{legend:{display:true,labels:{color:'#c4d0db',boxWidth:12,font:{family:'Arial',size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Number(c.raw).toFixed(yTitle.includes('cents')?2:3)}`}}},
+  plugins:{legend:{display:true,labels:{filter:(item,data)=>!data.datasets[item.datasetIndex]?.seasonal,color:'#c4d0db',boxWidth:12,font:{family:'Arial',size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Number(c.raw).toFixed(yTitle.includes('cents')?2:3)}`}}},
   scales:{x:{ticks:{color:'#8796a5',maxTicksLimit:11},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#8796a5'},grid:{color:'rgba(255,255,255,.075)'},title:{display:true,text:yTitle,color:'#aeb9c7'}}}
  }});
 }
@@ -717,6 +731,53 @@ async function initSpotExtra(){
   renderSpot();
  }catch(e){status.textContent='Daily spot module pending: '+e.message+'. Run the new EIA spot-price workflow once.';}
 }
+// Match each displayed date to its five prior anniversaries in the full series.
+function regionalSeasonality(rows,dates,monthly){
+ const history=new Map(rows.filter(r=>Number.isFinite(r.value)).map(r=>[r.date,r.value]));
+ return dates.map(date=>{
+  const [year,month,day]=date.split('-').map(Number), values=[];
+  for(let y=year-1;y>=year-5;y--){
+   const target=Date.UTC(y,month-1,Math.min(day,new Date(Date.UTC(y,month,0)).getUTCDate()));
+   let value;
+   for(const shift of (monthly?[0]:[0,-1,1,-2,2,-3,3])){
+    const key=new Date(target+shift*86400000).toISOString().slice(0,10);
+    value=history.get(key);
+    if(value!==undefined)break;
+   }
+   if(value===undefined)return null;
+   values.push(value);
+  }
+  return {mean:values.reduce((a,b)=>a+b,0)/5,low:Math.min(...values),high:Math.max(...values)};
+ });
+}
+
+function addRegionalSeasonality(st,selected,dates,datasets,monthly){
+ const panel=document.getElementById('regionalSeason');
+ panel.hidden=st.range!=='1Y'||Object.values(st.visible).filter(Boolean).length!==1||selected.length!==1;
+ if(panel.hidden)return;
+ const stats=regionalSeasonality(selected[0].series.data,dates,monthly);
+ const count=stats.filter(Boolean).length;
+ const avg=document.getElementById('regionalAvg'),band=document.getElementById('regionalBand');
+ for(const input of [avg,band]){
+  input.disabled=!count;
+  input.onchange=renderRegionalExtra;
+ }
+ document.getElementById('regionalHistory').textContent=!count
+   ? 'Five matching years of history are unavailable for this selection.'
+   : (monthly?'Same month':'Nearest weekly report within 3 days of each anniversary')+
+     ' in the previous five years.'+(count<dates.length?' Gaps indicate incomplete history.':'');
+ if(!count)return;
+ const line=(label,key,color,order)=>({
+   ...dataset(label,stats.map(s=>s?.[key]??null),color),order,
+   seasonal:true,spanGaps:false,tension:0,borderWidth:1,pointHoverRadius:2
+ });
+ if(avg.checked)datasets.push({...line('5Y average','mean','#f0cc82',1),borderDash:[6,4],borderWidth:2});
+ if(band.checked)datasets.push(
+  {...line('5Y high','high','#85b4ec99',2),fill:'+1',backgroundColor:'rgba(114,167,255,.17)'},
+  line('5Y low','low','#85b4ec99',3)
+ );
+}
+
 function renderRegionalExtra(){
  const st=EXTRA.regional,metric=st.metric,isMonthly=REGIONAL_MONTHLY_METRICS.has(metric);
  const source=isMonthly?st.source.monthly:st.source.weekly;
@@ -738,6 +799,7 @@ function renderRegionalExtra(){
  const selected=entries.filter(({n,series})=>st.visible[n]&&series?.data?.length);
  const dates=[...new Set(selected.flatMap(({series})=>series.data.filter(r=>!cut||r.date>=cut).map(r=>r.date)))].sort();
  const datasets=selected.map(({n,series})=>{const m=new Map(series.data.map(r=>[r.date,r.value]));return {...dataset(`PADD ${n} — ${PADD_EXTRA_NAMES[n-1]}`,dates.map(d=>m.get(d)??null),PADD_EXTRA_COLORS[n-1]),spanGaps:false}});
+ addRegionalSeasonality(st,selected,dates,datasets,isMonthly);
  const metricStatus=document.getElementById('regionalEiaMetricStatus');
  metricStatus.hidden=selected.length>0;
  if(!selected.length){
