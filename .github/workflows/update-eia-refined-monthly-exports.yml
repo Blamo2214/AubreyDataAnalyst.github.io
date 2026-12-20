@@ -1,0 +1,43 @@
+name: Update EIA Refined Monthly PADD Exports
+
+on:
+  workflow_dispatch:
+  schedule:
+    # EIA Petroleum Supply Monthly is typically released near month-end.
+    # Multiple early-month checks catch publication delays and revisions.
+    - cron: '20 16 2,5,10 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agitlytics-eia-refined-monthly-exports
+  cancel-in-progress: false
+
+jobs:
+  update-refined-monthly-exports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the site repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download monthly PADD exports from EIA
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python scripts/update_eia_refined_monthly_exports.py
+      - name: Commit updated monthly exports JSON
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/eia-refined-regional-monthly.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update EIA PADD monthly refined product exports'
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo 'No export-data changes to commit.'
+          fi
