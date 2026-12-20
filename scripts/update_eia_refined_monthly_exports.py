@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+from html.parser import HTMLParser
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,84 @@ def series_definitions():
     return out
 
 
+class AccessDenied(RuntimeError):
+    pass
+
+
+def access_error(err):
+    # Only report known codes. The body and URL may contain credentials.
+    try:
+        code = json.loads(err.read(8192))["error"]["code"]
+    except (ValueError, TypeError, KeyError, OSError):
+        code = None
+    if code not in ("API_KEY_MISSING", "API_KEY_INVALID", "API_KEY_DISABLED",
+                    "API_KEY_UNAUTHORIZED", "API_KEY_UNVERIFIED"):
+        code = "no recognized key error code"
+    return AccessDenied(f"EIA API HTTP {err.code} ({code})")
+
+
+class HistoryTable(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.row = None
+        self.cell = None
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = []
+            self.cell = None
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = []
+            self.row.append(self.cell)
+
+    def handle_data(self, data):
+        self.text.append(data)
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th"):
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(["".join(c).strip() for c in self.row])
+            self.row = self.cell = None
+
+
+def history_rows(spec):
+    query = urlencode({"n": "PET", "s": spec["code"], "f": "M"})
+    req = Request("https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?" + query,
+                  headers={"User-Agent": "Agitlytics-PADD-Monthly-Exports/2.0"})
+    table = HistoryTable()
+    try:
+        with urlopen(req, timeout=20) as response:
+            table.feed(response.read().decode("utf-8", "replace"))
+            table.close()
+    except HTTPError as err:
+        raise RuntimeError(f"EIA history HTTP {err.code}") from None
+    except (OSError, ValueError):
+        raise RuntimeError("EIA history download failed") from None
+    page = " ".join(" ".join(table.text).lower().split())
+    product = {"gasoline_exports": "finished motor gasoline",
+               "distillate_exports": "distillate fuel oil",
+               "jet_exports": "kerosene-type jet fuel"}[spec["metric"]]
+    if not all(term in page for term in (f"padd {spec['padd']}", "exports of " + product,
+                                         "thousand barrels per day")):
+        raise RuntimeError("Unexpected EIA history product, region or units")
+    header = "year jan feb mar apr may jun jul aug sep oct nov dec".split()
+    if not any([v.lower() for v in row] == header for row in table.rows):
+        raise RuntimeError("Missing monthly EIA history header")
+    data = []
+    for row in table.rows:
+        if row and re.fullmatch(r"[12][0-9]{3}", row[0]):
+            if len(row) != 13:
+                raise RuntimeError("Unexpected EIA month count")
+            for month, value in enumerate(row[1:], 1):
+                data.append({"period": f"{row[0]}-{month:02d}", "value": value.replace(",", "")})
+    return parse_rows({"response": {"data": data}})
+
+
 def load_eia_json(series_id: str, api_key: str, attempts: int = 5):
     # Never log the full URL because it contains the API key.
     params = {"api_key": api_key, "length": 5000}
@@ -70,6 +149,8 @@ def load_eia_json(series_id: str, api_key: str, attempts: int = 5):
             with urlopen(req, timeout=50) as response:
                 return json.load(response)
         except HTTPError as err:
+            if err.code in (401, 403):
+                raise access_error(err) from None
             if err.code not in RETRYABLE or attempt == attempts - 1:
                 raise RuntimeError(f"EIA HTTP {err.code} for {series_id}") from None
             wait = min(48, 2 ** (attempt + 1))
@@ -117,8 +198,9 @@ def parse_rows(payload):
 def run():
     api_key = os.environ.get("EIA_API_KEY", "").strip()
     if len(api_key) < 10 or api_key.upper().startswith("YOUR"):
-        print("ERROR: EIA_API_KEY is not configured", file=sys.stderr)
-        return 2
+        print("::warning::No usable EIA_API_KEY. Using public EIA monthly tables.")
+        api_key = ""
+    downloaded = 0
 
     specs = series_definitions()
     previous = {}
@@ -133,10 +215,17 @@ def run():
     for key, spec in specs.items():
         print(f"Retrieving {key} [{spec['series_id']}]", flush=True)
         try:
-            payload = load_eia_json(spec["series_id"], api_key)
-            rows = parse_rows(payload)
+            if api_key:
+                try:
+                    rows = parse_rows(load_eia_json(spec["series_id"], api_key))
+                except AccessDenied as err:
+                    print(f"::warning::{err}. Switching to EIA public monthly tables.")
+                    api_key = ""
+            if not api_key:
+                rows = history_rows(spec)
             if not rows:
                 raise RuntimeError("No usable monthly observations")
+            downloaded += 1
             old = previous.get(key, {})
             old_rows = old.get("data") or []
             if (old.get("series_id") == spec["series_id"] and old_rows and
@@ -144,9 +233,9 @@ def run():
                 print(f"  Keeping newer cached series through {old_rows[-1]['date']}")
                 series[key] = old
             else:
-                series[key] = {**spec, "frequency": "monthly", "data": rows}
+                series[key] = {**spec, "retrieval_method": "api" if api_key else "history_table", "frequency": "monthly", "data": rows}
                 print(f"  {len(rows)} months; latest {rows[-1]['date']} = {rows[-1]['value']:.5f} MMbbl/d")
-        except RuntimeError as err:
+        except (RuntimeError, json.JSONDecodeError) as err:
             failed.append({"key": key, "reason": str(err)})
             old = previous.get(key, {})
             if old.get("series_id") == spec["series_id"] and old.get("data"):
@@ -154,9 +243,9 @@ def run():
                 print(f"  WARNING: {err}; retained cached series")
             else:
                 print(f"  WARNING: {err}; missing series stays unavailable")
-        time.sleep(0.15)
+        time.sleep(0.15 if api_key else 1)
 
-    if not series:
+    if not downloaded:
         print("ERROR: No monthly export series available; old JSON left untouched", file=sys.stderr)
         return 1
 
