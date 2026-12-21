@@ -1,7 +1,7 @@
 {
   "source": "JODI Oil World Database",
-  "generated_at": "2026-12-10T02:36:29.809679+00:00",
-  "latest_global_reported_month": "2026-09",
+  "generated_at": "2026-12-21T22:49:42.270252+00:00",
+  "latest_global_reported_month": "2026-10",
   "scope": {
     "description": "Top 20 crude-producing countries in current JODI data",
     "producer_count": 20,
@@ -10,14 +10,14 @@
       {
         "code": "US",
         "name": "United States",
-        "production": 13.9527,
-        "latest_month": "2026-09"
+        "production": 13.7615,
+        "latest_month": "2026-10"
       },
       {
         "code": "SA",
         "name": "Saudi Arabia",
-        "production": 8.3721,
-        "latest_month": "2026-09"
+        "production": 10.5627,
+        "latest_month": "2026-10"
       },
       {
         "code": "BR",
@@ -28,44 +28,44 @@
       {
         "code": "CA",
         "name": "Canada",
-        "production": 4.4176,
-        "latest_month": "2026-09"
+        "production": 4.4113,
+        "latest_month": "2026-10"
       },
       {
         "code": "CN",
         "name": "China",
-        "production": 4.3526,
-        "latest_month": "2026-08"
-      },
-      {
-        "code": "NO",
-        "name": "Norway",
-        "production": 1.9676,
-        "latest_month": "2026-09"
-      },
-      {
-        "code": "KZ",
-        "name": "Kazakhstan",
-        "production": 1.7774,
-        "latest_month": "2026-08"
+        "production": 4.3575,
+        "latest_month": "2026-10"
       },
       {
         "code": "KW",
         "name": "Kuwait",
-        "production": 1.774,
+        "production": 2.1,
+        "latest_month": "2026-10"
+      },
+      {
+        "code": "NO",
+        "name": "Norway",
+        "production": 1.8556,
+        "latest_month": "2026-10"
+      },
+      {
+        "code": "KZ",
+        "name": "Kazakhstan",
+        "production": 1.8312,
         "latest_month": "2026-09"
       },
       {
         "code": "MX",
         "name": "Mexico",
-        "production": 1.6373,
-        "latest_month": "2026-08"
+        "production": 1.6128,
+        "latest_month": "2026-09"
       },
       {
         "code": "NG",
         "name": "Nigeria",
-        "production": 1.5,
-        "latest_month": "2026-08"
+        "production": 1.513,
+        "latest_month": "2026-10"
       },
       {
         "code": "LY",
@@ -76,14 +76,14 @@
       {
         "code": "VE",
         "name": "Venezuela",
-        "production": 1.206,
-        "latest_month": "2026-09"
+        "production": 1.224,
+        "latest_month": "2026-10"
       },
       {
         "code": "DZ",
         "name": "Algeria",
-        "production": 1.007,
-        "latest_month": "2026-09"
+        "production": 1.009,
+        "latest_month": "2026-10"
       },
       {
         "code": "GY",
@@ -104,28 +104,28 @@
         "latest_month": "2026-07"
       },
       {
-        "code": "IN",
-        "name": "India",
-        "production": 0.5561,
-        "latest_month": "2026-03"
-      },
-      {
         "code": "ID",
         "name": "Indonesia",
-        "production": 0.5441,
-        "latest_month": "2026-09"
+        "production": 0.5402,
+        "latest_month": "2026-10"
       },
       {
         "code": "GB",
         "name": "United Kingdom",
-        "production": 0.4911,
-        "latest_month": "2026-09"
+        "production": 0.4977,
+        "latest_month": "2026-10"
       },
       {
         "code": "AZ",
         "name": "Azerbaijan",
-        "production": 0.4294,
-        "latest_month": "2026-08"
+        "production": 0.4456,
+        "latest_month": "2026-09"
+      },
+      {
+        "code": "MY",
+        "name": "Malaysia",
+        "production": 0.4248,
+        "latest_month": "2026-09"
       }
     ]
   },
@@ -134,7 +134,7 @@
       "name": "Crude Oil Production",
       "unit": "million barrels per day",
       "rank_by": "percent",
-      "eligible_country_count": 19,
+      "eligible_country_count": 18,
       "gainers": [
         {
           "code": "BR",
@@ -159,44 +159,44 @@
         {
           "code": "VE",
           "name": "Venezuela",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 1.206,
-          "year_ago_value": 1.105,
-          "absolute_change": 0.101,
-          "percent_change": 9.14
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 1.224,
+          "year_ago_value": 1.132,
+          "absolute_change": 0.092,
+          "percent_change": 8.13
         }
       ],
       "losers": [
         {
           "code": "KW",
           "name": "Kuwait",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 1.774,
-          "year_ago_value": 2.516,
-          "absolute_change": -0.742,
-          "percent_change": -29.49
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 2.1,
+          "year_ago_value": 2.559,
+          "absolute_change": -0.459,
+          "percent_change": -17.94
         },
         {
-          "code": "SA",
-          "name": "Saudi Arabia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 8.3721,
-          "year_ago_value": 9.966,
-          "absolute_change": -1.5939,
-          "percent_change": -15.99
+          "code": "GB",
+          "name": "United Kingdom",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.4977,
+          "year_ago_value": 0.6021,
+          "absolute_change": -0.1044,
+          "percent_change": -17.34
         },
         {
-          "code": "AZ",
-          "name": "Azerbaijan",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 0.4294,
-          "year_ago_value": 0.4615,
-          "absolute_change": -0.0321,
-          "percent_change": -6.96
+          "code": "ID",
+          "name": "Indonesia",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.5402,
+          "year_ago_value": 0.5868,
+          "absolute_change": -0.0466,
+          "percent_change": -7.94
         }
       ]
     },
@@ -204,27 +204,27 @@
       "name": "Crude Oil Imports",
       "unit": "million barrels per day",
       "rank_by": "percent",
-      "eligible_country_count": 10,
+      "eligible_country_count": 9,
       "gainers": [
         {
-          "code": "CA",
-          "name": "Canada",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.7151,
-          "year_ago_value": 0.6449,
-          "absolute_change": 0.0702,
-          "percent_change": 10.89
+          "code": "MY",
+          "name": "Malaysia",
+          "latest_month": "2026-08",
+          "year_ago_month": "2025-08",
+          "latest_value": 0.5419,
+          "year_ago_value": 0.3683,
+          "absolute_change": 0.1736,
+          "percent_change": 47.14
         },
         {
-          "code": "GB",
-          "name": "United Kingdom",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.9156,
-          "year_ago_value": 0.8591,
-          "absolute_change": 0.0565,
-          "percent_change": 6.58
+          "code": "US",
+          "name": "United States",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 6.1974,
+          "year_ago_value": 5.8978,
+          "absolute_change": 0.2996,
+          "percent_change": 5.08
         },
         {
           "code": "BR",
@@ -239,34 +239,34 @@
       ],
       "losers": [
         {
-          "code": "ID",
-          "name": "Indonesia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.2514,
-          "year_ago_value": 0.3761,
-          "absolute_change": -0.1247,
-          "percent_change": -33.16
+          "code": "NG",
+          "name": "Nigeria",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.122,
+          "year_ago_value": 0.203,
+          "absolute_change": -0.081,
+          "percent_change": -39.9
         },
         {
-          "code": "SA",
-          "name": "Saudi Arabia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.1099,
-          "year_ago_value": 0.1447,
-          "absolute_change": -0.0348,
-          "percent_change": -24.05
+          "code": "CA",
+          "name": "Canada",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.5021,
+          "year_ago_value": 0.6593,
+          "absolute_change": -0.1572,
+          "percent_change": -23.84
         },
         {
-          "code": "CN",
-          "name": "China",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 8.9559,
-          "year_ago_value": 11.6865,
-          "absolute_change": -2.7306,
-          "percent_change": -23.37
+          "code": "GB",
+          "name": "United Kingdom",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.6051,
+          "year_ago_value": 0.7254,
+          "absolute_change": -0.1203,
+          "percent_change": -16.58
         }
       ]
     },
@@ -287,56 +287,56 @@
           "percent_change": 36.68
         },
         {
-          "code": "GB",
-          "name": "United Kingdom",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.4343,
-          "year_ago_value": 0.3719,
-          "absolute_change": 0.0624,
-          "percent_change": 16.78
+          "code": "GY",
+          "name": "Guyana",
+          "latest_month": "2026-06",
+          "year_ago_month": "2025-06",
+          "latest_value": 0.9642,
+          "year_ago_value": 0.8716,
+          "absolute_change": 0.0926,
+          "percent_change": 10.62
         },
         {
-          "code": "KZ",
-          "name": "Kazakhstan",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 1.6744,
-          "year_ago_value": 1.5016,
-          "absolute_change": 0.1728,
-          "percent_change": 11.51
+          "code": "CA",
+          "name": "Canada",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 3.7789,
+          "year_ago_value": 3.6227,
+          "absolute_change": 0.1562,
+          "percent_change": 4.31
         }
       ],
       "losers": [
         {
-          "code": "ID",
-          "name": "Indonesia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.0,
-          "year_ago_value": 0.0728,
-          "absolute_change": -0.0728,
-          "percent_change": -100.0
+          "code": "NG",
+          "name": "Nigeria",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.755,
+          "year_ago_value": 1.186,
+          "absolute_change": -0.431,
+          "percent_change": -36.34
+        },
+        {
+          "code": "MY",
+          "name": "Malaysia",
+          "latest_month": "2026-08",
+          "year_ago_month": "2025-08",
+          "latest_value": 0.1051,
+          "year_ago_value": 0.1568,
+          "absolute_change": -0.0517,
+          "percent_change": -32.97
         },
         {
           "code": "MX",
           "name": "Mexico",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 0.287,
-          "year_ago_value": 0.6571,
-          "absolute_change": -0.3701,
-          "percent_change": -56.32
-        },
-        {
-          "code": "AZ",
-          "name": "Azerbaijan",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 0.2996,
-          "year_ago_value": 0.3773,
-          "absolute_change": -0.0777,
-          "percent_change": -20.59
+          "latest_month": "2026-09",
+          "year_ago_month": "2025-09",
+          "latest_value": 0.4051,
+          "year_ago_value": 0.5945,
+          "absolute_change": -0.1894,
+          "percent_change": -31.86
         }
       ]
     },
@@ -349,64 +349,64 @@
         {
           "code": "NG",
           "name": "Nigeria",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 0.689,
-          "year_ago_value": 0.5,
-          "absolute_change": 0.189,
-          "percent_change": 37.8
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.709,
+          "year_ago_value": 0.445,
+          "absolute_change": 0.264,
+          "percent_change": 59.33
         },
         {
-          "code": "MX",
-          "name": "Mexico",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 1.2082,
-          "year_ago_value": 1.0524,
-          "absolute_change": 0.1558,
-          "percent_change": 14.8
+          "code": "DZ",
+          "name": "Algeria",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.596,
+          "year_ago_value": 0.523,
+          "absolute_change": 0.073,
+          "percent_change": 13.96
         },
         {
-          "code": "NO",
-          "name": "Norway",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 0.2072,
-          "year_ago_value": 0.1972,
-          "absolute_change": 0.01,
-          "percent_change": 5.07
+          "code": "US",
+          "name": "United States",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 16.6508,
+          "year_ago_value": 15.5258,
+          "absolute_change": 1.125,
+          "percent_change": 7.25
         }
       ],
       "losers": [
         {
-          "code": "KW",
-          "name": "Kuwait",
+          "code": "MY",
+          "name": "Malaysia",
           "latest_month": "2026-09",
           "year_ago_month": "2025-09",
-          "latest_value": 0.668,
-          "year_ago_value": 1.23,
-          "absolute_change": -0.562,
-          "percent_change": -45.69
+          "latest_value": 0.4248,
+          "year_ago_value": 0.5608,
+          "absolute_change": -0.136,
+          "percent_change": -24.25
+        },
+        {
+          "code": "GB",
+          "name": "United Kingdom",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 0.7039,
+          "year_ago_value": 0.9114,
+          "absolute_change": -0.2075,
+          "percent_change": -22.77
         },
         {
           "code": "SA",
           "name": "Saudi Arabia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 2.2848,
-          "year_ago_value": 2.9408,
-          "absolute_change": -0.656,
-          "percent_change": -22.31
-        },
-        {
-          "code": "CN",
-          "name": "China",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 13.2471,
-          "year_ago_value": 15.9597,
-          "absolute_change": -2.7126,
-          "percent_change": -17.0
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 2.4361,
+          "year_ago_value": 2.7122,
+          "absolute_change": -0.2761,
+          "percent_change": -10.18
         }
       ]
     },
@@ -417,66 +417,56 @@
       "eligible_country_count": 9,
       "gainers": [
         {
-          "code": "CA",
-          "name": "Canada",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 63.0798,
-          "year_ago_value": 58.1198,
-          "absolute_change": 4.96,
-          "percent_change": 8.53
-        },
-        {
           "code": "SA",
           "name": "Saudi Arabia",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 153.907,
-          "year_ago_value": 150.528,
-          "absolute_change": 3.379,
-          "percent_change": 2.24
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 200.326,
+          "year_ago_value": 148.785,
+          "absolute_change": 51.541,
+          "percent_change": 34.64
         },
         {
-          "code": "IN",
-          "name": "India",
-          "latest_month": "2026-03",
-          "year_ago_month": "2025-03",
-          "latest_value": 45.2798,
-          "year_ago_value": 43.3529,
-          "absolute_change": 1.9269,
-          "percent_change": 4.44
+          "code": "NO",
+          "name": "Norway",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 22.4564,
+          "year_ago_value": 19.7074,
+          "absolute_change": 2.749,
+          "percent_change": 13.95
         }
       ],
       "losers": [
         {
           "code": "US",
           "name": "United States",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 562.994,
-          "year_ago_value": 670.151,
-          "absolute_change": -107.157,
-          "percent_change": -15.99
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 547.832,
+          "year_ago_value": 685.906,
+          "absolute_change": -138.074,
+          "percent_change": -20.13
+        },
+        {
+          "code": "VE",
+          "name": "Venezuela",
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 14.367,
+          "year_ago_value": 20.565,
+          "absolute_change": -6.198,
+          "percent_change": -30.14
         },
         {
           "code": "NG",
           "name": "Nigeria",
-          "latest_month": "2026-08",
-          "year_ago_month": "2025-08",
-          "latest_value": 29.152,
-          "year_ago_value": 38.924,
-          "absolute_change": -9.772,
-          "percent_change": -25.11
-        },
-        {
-          "code": "GB",
-          "name": "United Kingdom",
-          "latest_month": "2026-09",
-          "year_ago_month": "2025-09",
-          "latest_value": 19.6558,
-          "year_ago_value": 23.3998,
-          "absolute_change": -3.744,
-          "percent_change": -16.0
+          "latest_month": "2026-10",
+          "year_ago_month": "2025-10",
+          "latest_value": 29.648,
+          "year_ago_value": 34.729,
+          "absolute_change": -5.081,
+          "percent_change": -14.63
         }
       ]
     }
