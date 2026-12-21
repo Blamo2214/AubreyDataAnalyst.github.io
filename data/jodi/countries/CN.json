@@ -1,7 +1,7 @@
 {
   "source": "JODI Oil World Database",
   "dataset": "Extended Primary",
-  "generated_at": "2026-12-10T02:36:08.895521+00:00",
+  "generated_at": "2026-12-21T22:48:55.269692+00:00",
   "country": {
     "code": "CN",
     "name": "China"
@@ -11,8 +11,8 @@
       "name": "Crude Oil Production",
       "flow_code": "INDPROD",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-08",
-      "latest_value": 4.3526,
+      "latest_reported_month": "2026-10",
+      "latest_value": 4.3575,
       "observations": [
         {
           "date": "2002-01",
@@ -1493,6 +1493,16 @@
           "date": "2026-08",
           "value": 4.3526,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-09",
+          "value": 4.4432,
+          "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 4.3575,
+          "assessment_code": "3"
         }
       ]
     },
@@ -1500,8 +1510,8 @@
       "name": "Crude Oil Imports",
       "flow_code": "TOTIMPSB",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-08",
-      "latest_value": 8.9559,
+      "latest_reported_month": "2026-10",
+      "latest_value": 9.9028,
       "observations": [
         {
           "date": "2002-01",
@@ -2982,6 +2992,16 @@
           "date": "2026-08",
           "value": 8.9559,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-09",
+          "value": 9.0514,
+          "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 9.9028,
+          "assessment_code": "3"
         }
       ]
     },
@@ -2989,8 +3009,8 @@
       "name": "Crude Oil Exports",
       "flow_code": "TOTEXPSB",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-08",
-      "latest_value": 0.0615,
+      "latest_reported_month": "2026-09",
+      "latest_value": 0.0065,
       "observations": [
         {
           "date": "2002-01",
@@ -4441,6 +4461,11 @@
           "date": "2026-08",
           "value": 0.0615,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-09",
+          "value": 0.0065,
+          "assessment_code": "3"
         }
       ]
     },
@@ -4448,8 +4473,8 @@
       "name": "Refinery Crude Intake",
       "flow_code": "REFINOBS",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-08",
-      "latest_value": 13.2471,
+      "latest_reported_month": "2026-10",
+      "latest_value": 14.2603,
       "observations": [
         {
           "date": "2002-01",
@@ -5929,6 +5954,16 @@
         {
           "date": "2026-08",
           "value": 13.2471,
+          "assessment_code": "3"
+        },
+        {
+          "date": "2026-09",
+          "value": 13.4881,
+          "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 14.2603,
           "assessment_code": "3"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "source": "JODI Oil World Database",
   "dataset": "Extended Primary",
-  "generated_at": "2026-12-10T02:36:08.895521+00:00",
+  "generated_at": "2026-12-21T22:48:55.269692+00:00",
   "country": {
     "code": "ID",
     "name": "Indonesia"
@@ -11,8 +11,8 @@
       "name": "Crude Oil Production",
       "flow_code": "INDPROD",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-09",
-      "latest_value": 0.5441,
+      "latest_reported_month": "2026-10",
+      "latest_value": 0.5402,
       "observations": [
         {
           "date": "2002-11",
@@ -1418,6 +1418,11 @@
           "date": "2026-09",
           "value": 0.5441,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 0.5402,
+          "assessment_code": "3"
         }
       ]
     },
@@ -1425,8 +1430,8 @@
       "name": "Crude Oil Imports",
       "flow_code": "TOTIMPSB",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-09",
-      "latest_value": 0.2514,
+      "latest_reported_month": "2026-10",
+      "latest_value": 0.3558,
       "observations": [
         {
           "date": "2002-11",
@@ -2777,6 +2782,11 @@
           "date": "2026-09",
           "value": 0.2514,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 0.3558,
+          "assessment_code": "3"
         }
       ]
     },
@@ -2784,7 +2794,7 @@
       "name": "Crude Oil Exports",
       "flow_code": "TOTEXPSB",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-09",
+      "latest_reported_month": "2026-10",
       "latest_value": 0.0,
       "observations": [
         {
@@ -4156,6 +4166,11 @@
           "date": "2026-09",
           "value": 0.0,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 0.0,
+          "assessment_code": "3"
         }
       ]
     },
@@ -4163,8 +4178,8 @@
       "name": "Refinery Crude Intake",
       "flow_code": "REFINOBS",
       "unit": "million barrels per day",
-      "latest_reported_month": "2026-09",
-      "latest_value": 0.9638,
+      "latest_reported_month": "2026-10",
+      "latest_value": 0.9327,
       "observations": [
         {
           "date": "2002-11",
@@ -5495,6 +5510,11 @@
           "date": "2026-09",
           "value": 0.9638,
           "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
+          "value": 0.9327,
+          "assessment_code": "3"
         }
       ]
     },
@@ -5502,7 +5522,7 @@
       "name": "Closing Crude Oil Stocks",
       "flow_code": "CLOSTLV",
       "unit": "million barrels",
-      "latest_reported_month": "2026-09",
+      "latest_reported_month": "2026-10",
       "latest_value": 0.0,
       "observations": [
         {
@@ -6092,6 +6112,11 @@
         },
         {
           "date": "2026-09",
+          "value": 0.0,
+          "assessment_code": "3"
+        },
+        {
+          "date": "2026-10",
           "value": 0.0,
           "assessment_code": "3"
         }
