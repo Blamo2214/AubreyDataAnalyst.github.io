@@ -1,13 +1,13 @@
 {
   "WTI_USD": {
-    "price": 81.59,
-    "change": -0.25,
-    "change_percent": -0.3055,
-    "timestamp": "2026-12-23T17:06:05.000Z",
+    "price": 81.2,
+    "change": -0.39,
+    "change_percent": -0.478,
+    "timestamp": "2026-12-23T21:46:02.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
-    "stale": false,
+    "stale": true,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
@@ -20,10 +20,10 @@
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 91.17,
-    "change": 0.45,
-    "change_percent": 0.496,
-    "timestamp": "2026-12-23T17:01:00.000Z",
+    "price": 90.29,
+    "change": -0.88,
+    "change_percent": -0.9652,
+    "timestamp": "2026-12-23T22:40:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -40,19 +40,19 @@
     }
   },
   "GASOLINE_USD": {
-    "price": 2.48,
-    "change": 0.05,
-    "change_percent": 2.0576,
-    "timestamp": "2026-12-23T00:21:56.000Z",
+    "price": 2.5,
+    "change": 0.02,
+    "change_percent": 0.8065,
+    "timestamp": "2026-12-22T12:00:00.000Z",
     "currency": "USD",
     "type": "spot_price",
-    "source": "market_reporting",
+    "source": "eia_api",
     "stale": false,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
-      "source": "market_reporting",
-      "source_description": "Aggregated from published market sources",
+      "source": "eia_api",
+      "source_description": "U.S. Energy Information Administration (EIA)",
       "discover": {
         "endpoint": "/v1/commodities",
         "description": "Browse every commodity code we track"
