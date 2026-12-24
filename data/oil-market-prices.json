@@ -1,29 +1,29 @@
 {
   "WTI_USD": {
-    "price": 81.2,
-    "change": -0.39,
-    "change_percent": -0.478,
-    "timestamp": "2026-12-23T21:46:02.000Z",
+    "price": 81.11,
+    "change": -0.09,
+    "change_percent": -0.1108,
+    "timestamp": "2026-12-24T03:01:08.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
-    "stale": true,
+    "stale": false,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=WTI_USD",
+        "description": "See WTI_USD's price history"
       }
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 90.29,
-    "change": -0.88,
-    "change_percent": -0.9652,
-    "timestamp": "2026-12-23T22:40:00.000Z",
+    "price": 90.18,
+    "change": -0.11,
+    "change_percent": -0.1218,
+    "timestamp": "2026-12-24T03:06:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -34,28 +34,28 @@
       "source": "market_reporting",
       "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=BRENT_CRUDE_USD",
+        "description": "See BRENT_CRUDE_USD's price history"
       }
     }
   },
   "GASOLINE_USD": {
-    "price": 2.5,
-    "change": 0.02,
-    "change_percent": 0.8065,
-    "timestamp": "2026-12-22T12:00:00.000Z",
+    "price": 2.47,
+    "change": -0.03,
+    "change_percent": -1.2,
+    "timestamp": "2026-12-24T00:10:47.000Z",
     "currency": "USD",
     "type": "spot_price",
-    "source": "eia_api",
+    "source": "market_reporting",
     "stale": false,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
-      "source": "eia_api",
-      "source_description": "U.S. Energy Information Administration (EIA)",
+      "source": "market_reporting",
+      "source_description": "Aggregated from published market sources",
       "discover": {
-        "endpoint": "/v1/commodities",
-        "description": "Browse every commodity code we track"
+        "endpoint": "/v1/prices/historical?by_code=GASOLINE_USD",
+        "description": "See GASOLINE_USD's price history"
       }
     }
   }
