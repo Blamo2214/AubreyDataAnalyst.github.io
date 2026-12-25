@@ -1,0 +1,66 @@
+name: EIA access check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Compare EIA inventory requests
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: python
+        run: |
+          import json, os, time
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+
+          raw = os.getenv("EIA_API_KEY", "")
+          key = raw.strip()
+          if not key:
+              raise SystemExit("EIA_API_KEY is empty in this run.")
+          if raw != key:
+              print("::warning::Removed whitespace around the key for this test.")
+          base = "https://api.eia.gov/v2/petroleum/stoc/wstk/data/?"
+          small = {"api_key":key, "frequency":"weekly", "data[0]":"value", "length":1}
+          full = {"api_key":key, "frequency":"weekly", "data[0]":"value",
+                  "sort[0][column]":"period", "sort[0][direction]":"asc",
+                  "offset":0, "length":5000, "facets[duoarea][]":"NUS",
+                  "facets[product][]":"EPC0", "facets[process][]":"SAX"}
+          headers = {"Accept":"application/json","User-Agent":"Agitlytics-Oil-Market-Monitor"}
+          known = ("API_KEY_INVALID","API_KEY_DISABLED","API_KEY_MISSING",
+                   "API_KEY_UNAUTHORIZED","API_KEY_UNVERIFIED","OVER_RATE_LIMIT")
+          def check(params, h):
+              try:
+                  with urlopen(Request(base+urlencode(params),headers=h),timeout=30) as r:
+                      status, kind, body = r.status, r.headers.get_content_type(), r.read()
+              except HTTPError as e:
+                  status, kind, body = e.code, e.headers.get_content_type(), e.read(8192)
+              label = "HTML" if kind=="text/html" else "non-JSON"
+              try:
+                  obj = json.loads(body)
+              except (ValueError,UnicodeError):
+                  return f"HTTP {status} {label}"
+              if isinstance(obj,dict):
+                  err = obj.get("error")
+                  if isinstance(err,dict) and err.get("code") in known:
+                      return f"HTTP {status} "+err["code"]
+                  resp = obj.get("response")
+                  if isinstance(resp,dict) and isinstance(resp.get("data"),list):
+                      return f"HTTP {status} rows={len(resp['data'])}"
+              return f"HTTP {status} JSON without recognized result"
+
+          for name, params, h in [
+              ("A one row / workflow headers",small,headers),
+              ("B commercial crude / workflow headers",full,headers),
+              ("C commercial crude / Python defaults",full,{})]:
+              try:
+                  result = check(params,h)
+              except Exception as exc:
+                  result = type(exc).__name__
+              print(name+" -> "+result,flush=True)
+              if any(code in result for code in known) or "HTTP 429" in result:
+                  break
+              time.sleep(2)
