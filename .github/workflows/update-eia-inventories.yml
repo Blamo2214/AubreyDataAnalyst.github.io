@@ -1,3 +1,32 @@
+name: Update EIA Oil Inventories
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 15 * * 3"
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update-inventories:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch and process EIA inventory data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+
           key = os.environ["EIA_API_KEY"].strip()
           if not key:
               raise SystemExit("EIA_API_KEY is empty")
@@ -75,3 +104,4 @@
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           echo "Pages build requested. Check Pages build and deployment for completion."
+
