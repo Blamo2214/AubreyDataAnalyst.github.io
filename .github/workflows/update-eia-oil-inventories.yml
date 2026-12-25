@@ -1,0 +1,192 @@
+name: Update EIA Oil Inventories
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Choose live refresh or one-time historical recovery
+        type: choice
+        default: live
+        options:
+          - live
+          - recover-2026-12-18
+  schedule:
+    - cron: "30 15 * * 3"
+    - cron: "35 22 * * 3,4"
+permissions:
+  contents: write
+concurrency:
+  group: eia-oil-inventories
+  cancel-in-progress: false
+jobs:
+  update-inventories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and process EIA inventory data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          MODE: ${{ inputs.mode || 'live' }}
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          import json, os, shutil, tempfile, time, zipfile
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+
+          path = Path("data/eia-oil-inventories.json")
+          specs = {
+              "commercial_crude": ("WCESTUS1","U.S. Commercial Crude Oil","Ending Stocks Excluding SPR"),
+              "cushing": ("W_EPC0_SAX_YCUOK_MBBL","Cushing, Oklahoma Crude Oil","Commercial Crude Stocks"),
+              "spr": ("WCSSTUS1","Strategic Petroleum Reserve","U.S. Crude Oil in SPR"),
+              "gasoline": ("WGTSTUS1","Total Motor Gasoline","U.S. Ending Stocks"),
+              "distillates": ("WDISTUS1","Distillate Fuel Oil","U.S. Ending Stocks"),
+          }
+          ids = {f"PET.{v[0]}.W": k for k,v in specs.items()}
+          # EIA weekly stocks tables, release 2026-12-23, thousand barrels.
+          # https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm
+          # https://www.eia.gov/dnav/pet/PET_STOC_WSTK_DCU_YCUOK_W.htm
+          weeks = ["2026-11-13","2026-11-20","2026-11-27","2026-12-04","2026-12-11","2026-12-18"]
+          snapshot = {
+              "commercial_crude":[417797,418906,422194,424555,422481,423309],
+              "cushing":[26147,25613,25023,24491,24234,25452],
+              "spr":[276361,273465,270458,267072,263108,259447],
+              "gasoline":[215949,217682,218820,223235,226344,227221],
+              "distillates":[104901,105616,106809,112703,113340,115001],
+          }
+
+          def clean(pairs):
+              out = {}
+              for date,value in pairs:
+                  if value in (None,"","NA","W","--","-"):
+                      continue
+                  date = dt.date.fromisoformat(str(date)).isoformat()
+                  x = float(value)
+                  if not 0 < x < 2000000:
+                      raise ValueError("Unexpected inventory level")
+                  out[date] = round(x/1000,3)
+              return out
+
+          def download(url):
+              req = Request(url,headers={"User-Agent":"Agitlytics-Oil-Market-Monitor/2.0"})
+              try:
+                  return urlopen(req,timeout=120)
+              except HTTPError as e:
+                  kind = e.headers.get_content_type() if e.headers else "unknown"
+                  code = "unclassified"
+                  try:
+                      c = json.loads(e.read(8192))["error"]["code"]
+                      if c in ("API_KEY_INVALID","API_KEY_MISSING","API_KEY_UNAUTHORIZED",
+                               "API_KEY_DISABLED","API_KEY_UNVERIFIED","OVER_RATE_LIMIT"):
+                          code = c
+                  except Exception:
+                      pass
+                  raise RuntimeError(f"HTTP {e.code} ({kind}, {code})") from None
+
+          def api():
+              key = os.getenv("EIA_API_KEY","").strip()
+              if not key:
+                  raise RuntimeError("EIA_API_KEY is empty")
+              result = {}
+              for sid,k in ids.items():
+                  query = urlencode({"api_key":key,"length":5000})
+                  with download("https://api.eia.gov/v2/seriesid/"+sid+"?"+query) as f:
+                      rows = json.load(f)["response"]["data"]
+                  result[k] = clean((r["period"],r["value"]) for r in rows)
+                  time.sleep(.5)
+              return result
+
+          def bulk():
+              result = {}
+              with tempfile.TemporaryFile() as tmp:
+                  with download("https://www.eia.gov/opendata/bulk/PET.zip") as f:
+                      shutil.copyfileobj(f,tmp)
+                  with zipfile.ZipFile(tmp) as z:
+                      name = next(n for n in z.namelist() if n.lower().endswith("pet.txt"))
+                      with z.open(name) as f:
+                          for line in f:
+                              if b'"series_id"' not in line:
+                                  continue
+                              obj = json.loads(line)
+                              sid = obj.get("series_id")
+                              if sid in ids:
+                                  result[ids[sid]] = clean(obj["data"])
+                                  if len(result)==5:
+                                      break
+              return result
+
+          old = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+          if old and (old.get("unit")!="million barrels" or old.get("frequency")!="weekly"):
+              raise SystemExit("Unexpected existing file format. No update.")
+          prior = {k:{r["date"]:r["value"] for r in old.get("series",{}).get(k,{}).get("data",[])} for k in specs}
+
+          def validate(new):
+              if set(new)!=set(specs) or not all(new.values()):
+                  raise ValueError("Missing series")
+              ends = {max(v) for v in new.values()}
+              if len(ends)!=1:
+                  raise ValueError("Different reporting weeks")
+              end = ends.pop()
+              if end < weeks[-1] or end > dt.date.today().isoformat():
+                  raise ValueError("Unexpected report date")
+              for k,rows in new.items():
+                  if not prior[k] and len(rows)<260:
+                      raise ValueError("Incomplete initial history")
+                  if prior[k]:
+                      last = max(prior[k])
+                      if last>end:
+                          raise ValueError("Would roll back history")
+                      while last<end:
+                          last = (dt.date.fromisoformat(last)+dt.timedelta(days=7)).isoformat()
+                          if last not in rows:
+                              raise ValueError("Missing intervening week")
+              return end
+
+          if os.getenv("MODE")=="recover-2026-12-18":
+              if not all(prior.values()):
+                  raise SystemExit("Recovery requires existing history for all five series.")
+              new = {k:clean(zip(weeks,v)) for k,v in snapshot.items()}
+              end = validate(new)
+          else:
+              for source in (api,bulk):
+                  try:
+                      new = source()
+                      end = validate(new)
+                      print("Verified",source.__name__,end)
+                      break
+                  except Exception as e:
+                      detail = str(e) if type(e) is RuntimeError or type(e) is ValueError else type(e).__name__
+                      print(f"::warning::{source.__name__} failed ({detail})")
+              else:
+                  raise SystemExit("Both sources failed. Existing JSON unchanged.")
+
+          out = dict(old,source="U.S. Energy Information Administration",frequency="weekly",
+                     unit="million barrels",latest_date=end,series=dict(old.get("series",{})))
+          for k,(_,name,description) in specs.items():
+              merged = prior[k] | new[k]
+              rows = [{"date":d,"value":merged[d]} for d in sorted(merged)]
+              out["series"][k] = {"name":name,"description":description,"data":rows}
+              print(k,len(rows),rows[-1])
+          if old==out:
+              print("No change in published observations.")
+          else:
+              path.parent.mkdir(exist_ok=True)
+              tmp = path.with_suffix(".tmp")
+              tmp.write_text(json.dumps(out,indent=2,allow_nan=False),encoding="utf8")
+              tmp.replace(path)
+          PY
+      - name: Commit updated EIA inventory data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/eia-oil-inventories.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update EIA oil inventories"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
