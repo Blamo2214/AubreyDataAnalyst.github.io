@@ -2,7 +2,6 @@ name: Update EIA Oil Inventories
 
 on:
   workflow_dispatch:
-
   schedule:
     - cron: "30 15 * * 3"
 
@@ -12,7 +11,6 @@ permissions:
 jobs:
   update-inventories:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,377 +18,62 @@ jobs:
       - name: Fetch and process EIA inventory data
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: python
         run: |
-          python - <<'PY'
           import json
           import os
-          import urllib.parse
-          import urllib.request
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
 
-          API_KEY = os.environ["EIA_API_KEY"]
+          key = os.environ["EIA_API_KEY"].strip()
+          if not key:
+              raise SystemExit("EIA_API_KEY is empty")
 
-          BASE_URL = (
-              "https://api.eia.gov/v2/"
-              "petroleum/stoc/wstk/data/"
-          )
-
-
-          # -------------------------------------------------------
-          # FETCH ONE WEEKLY EIA SERIES
-          # -------------------------------------------------------
-
-          def fetch_series(facets):
-
+          def fetch_series(area, product, process):
               params = {
-                  "api_key": API_KEY,
-                  "frequency": "weekly",
-                  "data[0]": "value",
-                  "sort[0][column]": "period",
-                  "sort[0][direction]": "asc",
-                  "offset": 0,
-                  "length": 5000
+                  "api_key": key, "frequency": "weekly", "data[0]": "value",
+                  "sort[0][column]": "period", "sort[0][direction]": "asc",
+                  "offset": 0, "length": 5000,
+                  "facets[duoarea][]": area,
+                  "facets[product][]": product,
+                  "facets[process][]": process
               }
+              url = "https://api.eia.gov/v2/petroleum/stoc/wstk/data/?" + urlencode(params)
+              with urlopen(url, timeout=60) as response:
+                  result = json.load(response)["response"]
+              rows = result["data"]
+              if int(result.get("total", len(rows))) > len(rows):
+                  raise ValueError("Incomplete EIA response")
+              return [
+                  {"date": row["period"], "value": round(float(row["value"]) / 1000, 3)}
+                  for row in rows if row.get("value") not in (None, "", "NA", "W", "--", "-")
+              ]
 
-              for facet_name, facet_value in facets.items():
-
-                  params[
-                      f"facets[{facet_name}][]"
-                  ] = facet_value
-
-              url = (
-                  BASE_URL +
-                  "?" +
-                  urllib.parse.urlencode(params)
-              )
-
-              request = urllib.request.Request(url)     
-              
-              )
-
-              with urllib.request.urlopen(
-                  request
-              ) as response:
-
-                  payload = json.load(response)
-
-              return payload["response"]["data"]
-
-
-          # -------------------------------------------------------
-          # COMMERCIAL CRUDE EXCLUDING SPR
-          # -------------------------------------------------------
-
-          commercial_rows = fetch_series({
-              "duoarea": "NUS",
-              "product": "EPC0",
-              "process": "SAX"
-          })
-
-
-          # -------------------------------------------------------
-          # CUSHING
-          # -------------------------------------------------------
-
-          cushing_rows = fetch_series({
-              "duoarea": "YCUOK",
-              "product": "EPC0",
-              "process": "SAX"
-          })
-
-
-          # -------------------------------------------------------
-          # STRATEGIC PETROLEUM RESERVE
-          # -------------------------------------------------------
-
-          spr_rows = fetch_series({
-              "duoarea": "NUS",
-              "product": "EPC0",
-              "process": "SAS"
-          })
-
-
-          # -------------------------------------------------------
-          # TOTAL MOTOR GASOLINE
-          # -------------------------------------------------------
-
-          gasoline_rows = fetch_series({
-              "duoarea": "NUS",
-              "product": "EPM0",
-              "process": "SAE"
-          })
-
-
-          # -------------------------------------------------------
-          # DISTILLATE FUEL OIL
-          # -------------------------------------------------------
-
-          distillate_rows = fetch_series({
-              "duoarea": "NUS",
-              "product": "EPD0",
-              "process": "SAE"
-          })
-
-
-          # -------------------------------------------------------
-          # THOUSAND BARRELS -> MILLION BARRELS
-          # -------------------------------------------------------
-
-          def clean_series(rows):
-
-              cleaned = []
-
-              for row in rows:
-
-                  value = row.get("value")
-
-                  if value in (
-                      None,
-                      "",
-                      "NA",
-                      "W",
-                      "--"
-                  ):
-                      continue
-
-                  cleaned.append({
-                      "date": row["period"],
-                      "value": round(
-                          float(value) / 1000,
-                          3
-                      )
-                  })
-
-              return cleaned
-
-
-          commercial = clean_series(
-              commercial_rows
-          )
-
-          cushing = clean_series(
-              cushing_rows
-          )
-
-          spr = clean_series(
-              spr_rows
-          )
-
-          gasoline = clean_series(
-              gasoline_rows
-          )
-
-          distillates = clean_series(
-              distillate_rows
-          )
-
-
-          # -------------------------------------------------------
-          # LATEST REPORT DATE
-          # -------------------------------------------------------
-
-          all_dates = []
-
-          for series in [
-              commercial,
-              cushing,
-              spr,
-              gasoline,
-              distillates
-          ]:
-
-              if series:
-
-                  all_dates.append(
-                      series[-1]["date"]
-                  )
-
-
-          latest_date = (
-              max(all_dates)
-              if all_dates
-              else None
-          )
-
-
-          # -------------------------------------------------------
-          # BUILD OUTPUT
-          # -------------------------------------------------------
+          specs = [
+              ("commercial_crude", "NUS", "EPC0", "SAX", "U.S. Commercial Crude Oil", "Ending Stocks Excluding SPR"),
+              ("cushing", "YCUOK", "EPC0", "SAX", "Cushing, Oklahoma Crude Oil", "Commercial Crude Stocks"),
+              ("spr", "NUS", "EPC0", "SAS", "Strategic Petroleum Reserve", "U.S. Crude Oil in SPR"),
+              ("gasoline", "NUS", "EPM0", "SAE", "Total Motor Gasoline", "U.S. Ending Stocks"),
+              ("distillates", "NUS", "EPD0", "SAE", "Distillate Fuel Oil", "U.S. Ending Stocks")
+          ]
+          path = Path("data/eia-oil-inventories.json")
+          old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+          series = {}
+          for code, area, product, process, name, description in specs:
+              print("Fetching", code, flush=True)
+              data = fetch_series(area, product, process)
+              previous = old.get("series", {}).get(code, {}).get("data", [])
+              if not data or (previous and data[-1]["date"] < previous[-1]["date"]):
+                  raise SystemExit(f"Empty or older data for {code}. Existing file unchanged.")
+              series[code] = {"name": name, "description": description, "data": data}
+              print(name, "rows:", len(data), "latest:", data[-1])
 
           output = {
-
-              "source":
-                  "U.S. Energy Information Administration",
-
-              "frequency":
-                  "weekly",
-
-              "unit":
-                  "million barrels",
-
-              "latest_date":
-                  latest_date,
-
-              "series": {
-
-
-                  "commercial_crude": {
-
-                      "name":
-                          "U.S. Commercial Crude Oil",
-
-                      "description":
-                          "Ending Stocks Excluding SPR",
-
-                      "data":
-                          commercial
-                  },
-
-
-                  "cushing": {
-
-                      "name":
-                          "Cushing, Oklahoma Crude Oil",
-
-                      "description":
-                          "Commercial Crude Stocks",
-
-                      "data":
-                          cushing
-                  },
-
-
-                  "spr": {
-
-                      "name":
-                          "Strategic Petroleum Reserve",
-
-                      "description":
-                          "U.S. Crude Oil in SPR",
-
-                      "data":
-                          spr
-                  },
-
-
-                  "gasoline": {
-
-                      "name":
-                          "Total Motor Gasoline",
-
-                      "description":
-                          "U.S. Ending Stocks",
-
-                      "data":
-                          gasoline
-                  },
-
-
-                  "distillates": {
-
-                      "name":
-                          "Distillate Fuel Oil",
-
-                      "description":
-                          "U.S. Ending Stocks",
-
-                      "data":
-                          distillates
-                  }
-
-              }
-
+              "source": "U.S. Energy Information Administration",
+              "frequency": "weekly", "unit": "million barrels",
+              "latest_date": max(s["data"][-1]["date"] for s in series.values()),
+              "series": series
           }
-
-
-          # -------------------------------------------------------
-          # SAVE JSON
-          # -------------------------------------------------------
-
-          os.makedirs(
-              "data",
-              exist_ok=True
-          )
-
-          output_path = (
-              "data/eia-oil-inventories.json"
-          )
-
-          with open(
-              output_path,
-              "w",
-              encoding="utf-8"
-          ) as f:
-
-              json.dump(
-                  output,
-                  f,
-                  indent=2
-              )
-
-
-          # -------------------------------------------------------
-          # SAFE DIAGNOSTICS
-          # -------------------------------------------------------
-
-          series_list = [
-              (
-                  "Commercial crude",
-                  commercial
-              ),
-              (
-                  "Cushing",
-                  cushing
-              ),
-              (
-                  "SPR",
-                  spr
-              ),
-              (
-                  "Gasoline",
-                  gasoline
-              ),
-              (
-                  "Distillates",
-                  distillates
-              )
-          ]
-
-
-          for name, series in series_list:
-
-              print(
-                  name,
-                  "rows:",
-                  len(series)
-              )
-
-              if series:
-
-                  print(
-                      name,
-                      "latest:",
-                      series[-1]
-                  )
-
-
-          print(
-              "Latest report date:",
-              latest_date
-          )
-
-          PY
-
-
-      - name: Commit updated EIA inventory data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add data/eia-oil-inventories.json
-
-          if git diff --cached --quiet; then
-            echo "No inventory changes to commit."
-          else
-            git commit -m "Update EIA oil inventories"
-            git push
-          fi
+          print("Latest report date:", output["latest_date"])
+          path.parent.mkdir(exist_ok=True)
