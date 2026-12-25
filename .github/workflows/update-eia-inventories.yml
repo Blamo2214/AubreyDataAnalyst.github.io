@@ -63,12 +63,7 @@ jobs:
                   urllib.parse.urlencode(params)
               )
 
-              request = urllib.request.Request(
-                  url,
-                  headers={
-                      "Accept": "application/json",
-                      "User-Agent":
-                          "Agitlytics-Oil-Market-Monitor"
+                  request = urllib.request.Request(url)     
                   }
               )
 
