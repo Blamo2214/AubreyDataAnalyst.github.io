@@ -1,0 +1,524 @@
+name: Update EIA Supply and Demand
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "35 15 * * 3"
+    # Catch lagged API tables and holiday releases.
+    - cron: "35 22 * * 3-5"
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update-supply-demand:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch EIA supply and demand data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: python
+        run: |
+          import json
+          import os
+          import urllib.request
+
+
+          API_KEY = os.environ["EIA_API_KEY"].strip()
+          if not API_KEY:
+              raise SystemExit("Missing EIA_API_KEY")
+
+
+          # -------------------------------------------------------
+          # WEEKLY EIA SERIES
+          # -------------------------------------------------------
+
+          SERIES = {
+
+              # ===================================================
+              # CRUDE / REFINING
+              # ===================================================
+
+              "crude_production": {
+                  "series_id": "PET.WCRFPUS2.W",
+                  "name": "U.S. Crude Oil Production",
+                  "unit": "million barrels per day"
+              },
+
+              "refinery_utilization": {
+                  "series_id": "PET.WPULEUS3.W",
+                  "name": "Refinery Utilization",
+                  "unit": "percent"
+              },
+
+              "refinery_crude_inputs": {
+                  "series_id": "PET.WCRRIUS2.W",
+                  "name": "Crude Oil Refinery Inputs",
+                  "unit": "million barrels per day"
+              },
+
+              "crude_imports": {
+                  "series_id": "PET.WCRIMUS2.W",
+                  "name": "Crude Oil Imports",
+                  "unit": "million barrels per day"
+              },
+
+              "crude_exports": {
+                  "series_id": "PET.WCREXUS2.W",
+                  "name": "Crude Oil Exports",
+                  "unit": "million barrels per day"
+              },
+
+              "product_supplied": {
+                  "series_id": "PET.WRPUPUS2.W",
+                  "name": "Total Petroleum Products Supplied",
+                  "unit": "million barrels per day"
+              },
+
+
+              # ===================================================
+              # GASOLINE
+              # ===================================================
+
+              "gasoline_production": {
+                  "series_id": "PET.WGFRPUS2.W",
+                  "name": "Finished Motor Gasoline Production",
+                  "unit": "million barrels per day"
+              },
+
+              "gasoline_product_supplied": {
+                  "series_id": "PET.WGFUPUS2.W",
+                  "name": "Finished Motor Gasoline Product Supplied",
+                  "unit": "million barrels per day"
+              },
+
+              "gasoline_imports": {
+                  "series_id": "PET.WGTIMUS2.W",
+                  "name": "Total Motor Gasoline Imports",
+                  "unit": "million barrels per day"
+              },
+
+              "gasoline_exports": {
+                  "series_id": "PET.W_EPM0F_EEX_NUS-Z00_MBBLD.W",
+                  "name": "Total Motor Gasoline Exports",
+                  "unit": "million barrels per day"
+              },
+
+              "gasoline_stocks": {
+                  "series_id": "PET.WGTSTUS1.W",
+                  "name": "Total Motor Gasoline Stocks",
+                  "unit": "million barrels"
+              },
+
+
+              # ===================================================
+              # DISTILLATE / DIESEL
+              # ===================================================
+
+              "distillate_production": {
+                  "series_id": "PET.WDIRPUS2.W",
+                  "name": "Distillate Fuel Oil Production",
+                  "unit": "million barrels per day"
+              },
+
+              "distillate_product_supplied": {
+                  "series_id": "PET.WDIUPUS2.W",
+                  "name": "Distillate Fuel Oil Product Supplied",
+                  "unit": "million barrels per day"
+              },
+
+              "distillate_imports": {
+                  "series_id": "PET.WDIIMUS2.W",
+                  "name": "Distillate Fuel Oil Imports",
+                  "unit": "million barrels per day"
+              },
+
+              "distillate_exports": {
+                  "series_id": "PET.WDIEXUS2.W",
+                  "name": "Distillate Fuel Oil Exports",
+                  "unit": "million barrels per day"
+              },
+
+              "distillate_stocks": {
+                  "series_id": "PET.WDISTUS1.W",
+                  "name": "Distillate Fuel Oil Stocks",
+                  "unit": "million barrels"
+              },
+                          # ===================================================
+            # PADD REGIONAL GASOLINE STOCKS
+            # ===================================================
+
+            "padd1_gasoline_stocks": {
+                "series_id": "PET.WGTSTP11.W",
+                "name": "PADD 1 East Coast Total Motor Gasoline Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd2_gasoline_stocks": {
+                "series_id": "PET.WGTSTP21.W",
+                "name": "PADD 2 Midwest Total Motor Gasoline Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd3_gasoline_stocks": {
+                "series_id": "PET.WGTSTP31.W",
+                "name": "PADD 3 Gulf Coast Total Motor Gasoline Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd4_gasoline_stocks": {
+                "series_id": "PET.WGTSTP41.W",
+                "name": "PADD 4 Rocky Mountain Total Motor Gasoline Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd5_gasoline_stocks": {
+                "series_id": "PET.WGTSTP51.W",
+                "name": "PADD 5 West Coast Total Motor Gasoline Stocks",
+                "unit": "million barrels"
+            },
+
+
+            # ===================================================
+            # PADD REGIONAL DISTILLATE STOCKS
+            # ===================================================
+
+            "padd1_distillate_stocks": {
+                "series_id": "PET.WDISTP11.W",
+                "name": "PADD 1 East Coast Distillate Fuel Oil Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd2_distillate_stocks": {
+                "series_id": "PET.WDISTP21.W",
+                "name": "PADD 2 Midwest Distillate Fuel Oil Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd3_distillate_stocks": {
+                "series_id": "PET.WDISTP31.W",
+                "name": "PADD 3 Gulf Coast Distillate Fuel Oil Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd4_distillate_stocks": {
+                "series_id": "PET.WDISTP41.W",
+                "name": "PADD 4 Rocky Mountain Distillate Fuel Oil Stocks",
+                "unit": "million barrels"
+            },
+
+            "padd5_distillate_stocks": {
+                "series_id": "PET.WDISTP51.W",
+                "name": "PADD 5 West Coast Distillate Fuel Oil Stocks",
+                "unit": "million barrels"
+            }
+          }
+
+
+          # National and regional weekly kerosene-type jet fuel series
+          SERIES.update({
+              "jet_production": {
+                  "series_id": "PET.WKJRPUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Refiner and Blender Net Production",
+                  "unit": "million barrels per day"
+              },
+              "jet_product_supplied": {
+                  "series_id": "PET.WKJUPUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Product Supplied",
+                  "unit": "million barrels per day"
+              },
+              "jet_imports": {
+                  "series_id": "PET.WKJIMUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Imports",
+                  "unit": "million barrels per day"
+              },
+              "jet_exports": {
+                  "series_id": "PET.WKJEXUS2.W",
+                  "name": "Kerosene-Type Jet Fuel Exports",
+                  "unit": "million barrels per day"
+              },
+              "jet_stocks": {
+                  "series_id": "PET.WKJSTUS1.W",
+                  "name": "Kerosene-Type Jet Fuel Ending Stocks",
+                  "unit": "million barrels"
+              },
+              "padd1_jet_stocks": {
+                  "series_id": "PET.WKJSTP11.W",
+                  "name": "PADD 1 East Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd2_jet_stocks": {
+                  "series_id": "PET.WKJSTP21.W",
+                  "name": "PADD 2 Midwest Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd3_jet_stocks": {
+                  "series_id": "PET.WKJSTP31.W",
+                  "name": "PADD 3 Gulf Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd4_jet_stocks": {
+                  "series_id": "PET.WKJSTP41.W",
+                  "name": "PADD 4 Rocky Mountain Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              },
+              "padd5_jet_stocks": {
+                  "series_id": "PET.WKJSTP51.W",
+                  "name": "PADD 5 West Coast Kerosene-Type Jet Fuel Stocks",
+                  "unit": "million barrels"
+              }
+          })
+
+          # -------------------------------------------------------
+          # FETCH ONE SERIES
+          # -------------------------------------------------------
+
+          def fetch_series(series_id):
+
+              url = (
+                  "https://api.eia.gov/v2/seriesid/"
+                  f"{series_id}"
+                  f"?api_key={API_KEY}"
+              )
+
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  return json.load(response)
+
+          # -------------------------------------------------------
+          # CLEAN API RESPONSE
+          # -------------------------------------------------------
+
+          def clean_payload(payload, unit):
+
+              rows = (
+                  payload
+                  .get("response", {})
+                  .get("data", [])
+              )
+
+              cleaned = []
+
+              for row in rows:
+
+                  period = row.get("period")
+                  value = row.get("value")
+
+                  if (
+                      not period or
+                      value in (
+                          None,
+                          "",
+                          "NA",
+                          "W",
+                          "--",
+                          "-"
+                      )
+                  ):
+                      continue
+
+                  try:
+                      value = float(value)
+                  except (TypeError, ValueError):
+                      continue
+
+
+                  # Most weekly flow data arrive as
+                  # thousand barrels per day.
+                  # Convert to million barrels/day.
+
+                  if unit in (
+                      "million barrels per day",
+                      "million barrels"
+                  ):
+                      value = value / 1000
+
+
+                  cleaned.append({
+                      "date": period,
+                      "value": round(value, 3)
+                  })
+
+
+              cleaned.sort(
+                  key=lambda x: x["date"]
+              )
+
+              return cleaned
+
+
+          # -------------------------------------------------------
+          # DOWNLOAD ALL SERIES
+          # -------------------------------------------------------
+
+          output_path = "data/eia-oil-supply-demand.json"
+          previous_series = {}
+          if os.path.exists(output_path):
+              with open(output_path, encoding="utf-8") as previous_file:
+                  previous_series = json.load(previous_file).get("series", {})
+          output_series = {}
+
+
+          for key, config in SERIES.items():
+
+              payload = fetch_series(
+                  config["series_id"]
+              )
+
+              cleaned = clean_payload(
+                  payload,
+                  config["unit"]
+              )
+
+              if not cleaned:
+                  raise ValueError(f"No weekly observations for {key}")
+
+              previous = previous_series.get(key, {})
+              older_rows = previous.get("data", [])
+              if (previous.get("series_id") == config["series_id"] and older_rows
+                      and cleaned[-1]["date"] < older_rows[-1]["date"]):
+                  print(f"Keeping the newer published week for {key}")
+                  output_series[key] = previous
+                  continue
+
+              output_series[key] = {
+
+                  "name":
+                      config["name"],
+
+                  "series_id":
+                      config["series_id"],
+
+                  "unit":
+                      config["unit"],
+
+                  "data":
+                      cleaned
+              }
+
+
+              print(
+                  config["name"],
+                  "rows:",
+                  len(cleaned)
+              )
+
+              if cleaned:
+
+                  print(
+                      "Latest:",
+                      cleaned[-1]
+                  )
+
+
+          # -------------------------------------------------------
+          # FIND LATEST REPORT DATE
+          # -------------------------------------------------------
+
+          dates = []
+
+          for series in output_series.values():
+
+              if series["data"]:
+
+                  dates.append(
+                      series["data"][-1]["date"]
+                  )
+
+
+          latest_date = (
+              max(dates)
+              if dates
+              else None
+          )
+
+
+          # -------------------------------------------------------
+          # BUILD OUTPUT JSON
+          # -------------------------------------------------------
+
+          output = {
+
+              "source":
+                  "U.S. Energy Information Administration",
+
+              "frequency":
+                  "weekly",
+
+              "latest_date":
+                  latest_date,
+
+              "series":
+                  output_series
+          }
+
+
+          # -------------------------------------------------------
+          # SAVE
+          # -------------------------------------------------------
+
+          os.makedirs(
+              "data",
+              exist_ok=True
+          )
+
+          with open(
+              output_path,
+              "w",
+              encoding="utf-8"
+          ) as f:
+
+              json.dump(
+                  output,
+                  f,
+                  indent=2
+              )
+
+
+          print(
+              "Supply and demand data updated."
+          )
+
+          print(
+              "Latest report date:",
+              latest_date
+          )
+
+
+
+      - name: Commit updated EIA supply and demand data
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/eia-oil-supply-demand.json
+
+          if git diff --cached --quiet; then
+            echo "No supply and demand changes to commit."
+          else
+            git commit -m "Update EIA oil supply and demand"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Request GitHub Pages rebuild
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 20 45; do
+            sleep "$delay"
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+              echo "Pages build requested."
+              exit 0
+            fi
+          done
+          echo "::error::Pages build request failed. Check the Pages deployment log."
+          exit 1

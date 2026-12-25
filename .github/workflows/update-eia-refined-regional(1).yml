@@ -1,0 +1,73 @@
+name: Update EIA Refined Regional Weekly
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 16 * * 3'
+    - cron: '50 22 * * 3-5'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: eia-refined-regional-update
+  cancel-in-progress: false
+
+jobs:
+  update-refined-regional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and normalize PADD weekly refinery and product data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: python
+        run: |
+          import runpy
+          import sys
+          import urllib.request
+
+          # Apply Python's default headers to EIA downloads without changing the shared scripts.
+          class EiaDefaults(urllib.request.BaseHandler):
+              handler_order = 100
+
+              def https_request(self, request):
+                  if request.host in ("api.eia.gov", "www.eia.gov"):
+                      request.remove_header("User-agent")
+                      request.remove_header("Accept")
+                  return request
+
+          urllib.request.install_opener(urllib.request.build_opener(EiaDefaults()))
+          sys.argv = ['scripts/update_eia_refined_expansion.py', '--mode', 'regional']
+          runpy.run_path(sys.argv[0], run_name="__main__")
+      - name: Commit the regional EIA JSON
+        id: publish
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/eia-refined-regional-weekly.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update regional refined product EIA data'
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Request GitHub Pages rebuild
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 20 45; do
+            sleep "$delay"
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+              echo "Pages build requested."
+              exit 0
+            fi
+          done
+          echo "::error::Pages build request failed. Check the Pages deployment log."
+          exit 1
