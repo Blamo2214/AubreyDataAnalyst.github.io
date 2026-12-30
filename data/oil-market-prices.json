@@ -1,9 +1,9 @@
 {
   "WTI_USD": {
-    "price": 78.68,
-    "change": -0.29,
-    "change_percent": -0.3672,
-    "timestamp": "2026-12-30T00:25:43.000Z",
+    "price": 78.04,
+    "change": -0.64,
+    "change_percent": -0.8134,
+    "timestamp": "2026-12-30T07:40:57.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
@@ -20,14 +20,14 @@
     }
   },
   "BRENT_CRUDE_USD": {
-    "price": 88.9,
-    "change": -0.37,
-    "change_percent": -0.4145,
-    "timestamp": "2026-12-29T22:24:00.000Z",
+    "price": 88.15,
+    "change": -0.75,
+    "change_percent": -0.8436,
+    "timestamp": "2026-12-30T07:40:00.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
-    "stale": true,
+    "stale": false,
     "synthetic": false,
     "data_status": "current",
     "metadata": {
@@ -40,10 +40,10 @@
     }
   },
   "GASOLINE_USD": {
-    "price": 2.41,
-    "change": -0.03,
-    "change_percent": -1.2295,
-    "timestamp": "2026-12-29T00:12:09.000Z",
+    "price": 2.4,
+    "change": -0.01,
+    "change_percent": -0.4149,
+    "timestamp": "2026-12-30T01:15:22.000Z",
     "currency": "USD",
     "type": "spot_price",
     "source": "market_reporting",
